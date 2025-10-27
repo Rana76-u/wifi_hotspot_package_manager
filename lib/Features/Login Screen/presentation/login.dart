@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wifi_hotspot_package_manager/Features/Login%20Screen/data/login_datasource.dart';
 import 'package:wifi_hotspot_package_manager/Shared/custom_button.dart';
 import 'package:wifi_hotspot_package_manager/Shared/custom_snackbar.dart';
@@ -39,34 +40,48 @@ class _LoginScreenState extends State<LoginScreen> {
         duration: const Duration(seconds: 3),
       );
     }
-
-    final result = await LoginDatasource().login(
-      phoneController.text,
-      passwordController.text,
-    );
-
-    if (result == 'success' && mounted) {
-      CustomSnackBar.show(
-        context: context,
-        message: 'Login Successful',
-        type: SnackBarType.success,
-        duration: const Duration(seconds: 3),
+    // if phone & pass is filled then
+    else {
+      final result = await LoginDatasource().login(
+        phoneController.text,
+        passwordController.text,
       );
-    } else if (result == 'failed' && mounted) {
-      CustomSnackBar.show(
-        context: context,
-        message: 'Phone Number/Password Is Incorrect',
-        type: SnackBarType.failure,
-        duration: const Duration(seconds: 3),
-      );
-    } else {
-      if (mounted) {
+
+      // if success then show snackbar & save info.
+      if (result[0]['message'] == 'success' && mounted) {
         CustomSnackBar.show(
           context: context,
-          message: result,
+          message: 'Login Successful',
+          type: SnackBarType.success,
+          duration: const Duration(seconds: 3),
+        );
+
+        final pref = await SharedPreferences.getInstance();
+        await pref.setString('u_id', result[0]['id']);
+        await pref.setString('u_name', result[0]['name']);
+        await pref.setString('u_role', result[0]['role']);
+        await pref.setString('u_phone', phoneController.text);
+        await pref.setString('u_password', passwordController.text);
+      }
+      // if failed then show snackbar
+      else if (result[0]['message'] == 'failed' && mounted) {
+        CustomSnackBar.show(
+          context: context,
+          message: 'Phone Number/Password Is Incorrect',
           type: SnackBarType.failure,
           duration: const Duration(seconds: 3),
         );
+      }
+      // if other error then show error
+      else {
+        if (mounted) {
+          CustomSnackBar.show(
+            context: context,
+            message: result[0]['message'],
+            type: SnackBarType.failure,
+            duration: const Duration(seconds: 3),
+          );
+        }
       }
     }
 

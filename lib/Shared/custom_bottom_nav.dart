@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+import 'package:icons_plus/icons_plus.dart';
+
+class CustomBottomNav extends StatefulWidget {
+  final int initialIndex;
+  const CustomBottomNav({super.key, this.initialIndex = 0});
+
+  @override
+  State<CustomBottomNav> createState() => _MainLayoutState();
+}
+
+class _MainLayoutState extends State<CustomBottomNav>
+    with AutomaticKeepAliveClientMixin {
+  late int _selectedIndex;
+  late PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialIndex;
+    _pageController = PageController(initialPage: widget.initialIndex);
+  }
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _onItemTapped(int index) {
+    if (_selectedIndex != index) {
+      setState(() {
+        _selectedIndex = index;
+      });
+      _pageController.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+
+    final scaffold = Scaffold(
+      body: PageView.builder(
+        controller: _pageController,
+        onPageChanged: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
+        itemCount: 4,
+        itemBuilder: (context, index) {
+          switch (index) {
+            case 0:
+              return const Scaffold(body: Center(child: Text('Page 1')));
+            case 1:
+              return const Scaffold(body: Center(child: Text('Page 2')));
+            case 2:
+              return const Scaffold(body: Center(child: Text('Page 3')));
+            case 3:
+            default:
+              return const Scaffold(body: Center(child: Text('Page 4')));
+          }
+        },
+      ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: Colors.grey.shade300, width: 1),
+          ),
+        ),
+        child: BottomNavigationBar(
+          type: BottomNavigationBarType.fixed,
+          items: <BottomNavigationBarItem>[
+            BottomNavigationBarItem(
+              icon: _selectedIndex == 0
+                  ? Icon(Icons.bolt_rounded)
+                  : Icon(Icons.bolt_outlined),
+              label: 'Generate',
+            ),
+            BottomNavigationBarItem(
+              icon: _selectedIndex == 1
+                  ? Icon(Icons.space_dashboard_rounded)
+                  : Icon(Icons.space_dashboard_outlined),
+              label: 'Dashboard',
+            ),
+            BottomNavigationBarItem(
+              icon: _selectedIndex == 2
+                  ? Icon(EvaIcons.cube)
+                  : Icon(EvaIcons.cube_outline),
+              label: 'Packages',
+            ),
+            BottomNavigationBarItem(
+              icon: _selectedIndex == 3
+                  ? Icon(EvaIcons.people)
+                  : Icon(EvaIcons.people_outline),
+              label: 'Agents',
+            ),
+          ],
+          currentIndex: _selectedIndex,
+          selectedItemColor: Colors.black,
+          unselectedItemColor: Colors.grey,
+          onTap: _onItemTapped,
+          selectedFontSize: 12,
+          unselectedFontSize: 12,
+          showUnselectedLabels: true,
+        ),
+      ),
+    );
+
+    return scaffold;
+  }
+}
