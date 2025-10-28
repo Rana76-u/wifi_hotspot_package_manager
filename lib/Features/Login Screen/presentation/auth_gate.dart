@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wifi_hotspot_package_manager/Core/offline_storage.dart';
 import 'package:wifi_hotspot_package_manager/Core/router/custom_router.dart';
 import 'package:wifi_hotspot_package_manager/Features/Login%20Screen/presentation/login.dart';
 import 'package:wifi_hotspot_package_manager/Shared/custom_bottom_nav.dart';
@@ -13,7 +13,7 @@ class AuthGate extends StatefulWidget {
 }
 
 class _AuthGateState extends State<AuthGate> {
-  String userId = '';
+  bool isLoggedIn = false;
   bool isLoading = true;
 
   @override
@@ -23,8 +23,7 @@ class _AuthGateState extends State<AuthGate> {
   }
 
   void _isLoggedIn() async {
-    final pref = await SharedPreferences.getInstance();
-    userId = pref.getString('u_id')!;
+    isLoggedIn = await OfflineStorage().isLoggedIn();
     setState(() {
       isLoading = false;
     });
@@ -39,7 +38,7 @@ class _AuthGateState extends State<AuthGate> {
         return const Scaffold(
           body: SafeArea(child: LoadingIndicator(width: 200, height: 200)),
         );
-      } else if (userId.isNotEmpty || userId != '') {
+      } else if (isLoggedIn) {
         return const CustomBottomNav(initialIndex: 0);
       } else {
         return LoginScreen();

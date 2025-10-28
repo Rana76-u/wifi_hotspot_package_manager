@@ -7,7 +7,7 @@ class CrudPipeline {
   final baseUrl = ApiConstants().baseUrl;
   final apiKey = ApiConstants().apiKey;
 
-  Future<dynamic> perform(String endpoint, String body, String type) async {
+  Future<dynamic> perform(String endpoint, String? body, String type) async {
     final url = Uri.parse('$baseUrl/$endpoint');
     final headers = {'Content-Type': 'application/json', 'apiKey': apiKey};
 

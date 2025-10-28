@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:icons_plus/icons_plus.dart';
+import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/package_stats_screen.dart';
 
 class CustomBottomNav extends StatefulWidget {
   final int initialIndex;
@@ -59,7 +60,7 @@ class _MainLayoutState extends State<CustomBottomNav>
         itemBuilder: (context, index) {
           switch (index) {
             case 0:
-              return const Scaffold(body: Center(child: Text('Page 1')));
+              return PackageStatsScreen();
             case 1:
               return const Scaffold(body: Center(child: Text('Page 2')));
             case 2:
