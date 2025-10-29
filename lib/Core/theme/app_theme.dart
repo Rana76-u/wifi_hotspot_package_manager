@@ -275,8 +275,6 @@ ThemeData get lightTheme {
     onSecondary: _lightColors.secondaryForeground,
     error: _lightColors.destructive,
     onError: _lightColors.destructiveForeground,
-    background: _lightColors.background,
-    onBackground: _lightColors.foreground,
     surface: _lightColors.card,
     onSurface: _lightColors.cardForeground,
   );
@@ -366,8 +364,6 @@ ThemeData get darkTheme {
     onSecondary: _darkColors.secondaryForeground,
     error: _darkColors.destructive,
     onError: _darkColors.destructiveForeground,
-    background: _darkColors.background,
-    onBackground: _darkColors.foreground,
     surface: _darkColors.card,
     onSurface: _darkColors.cardForeground,
   );

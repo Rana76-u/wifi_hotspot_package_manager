@@ -29,4 +29,9 @@ class OfflineStorage {
     final pref = await SharedPreferences.getInstance();
     return pref.getString('u_id')!.isNotEmpty || pref.getString('u_id')! != '';
   }
+
+  Future<String> getUserId() async {
+    final pref = await SharedPreferences.getInstance();
+    return pref.getString('u_id')!;
+  }
 }

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-class LoadingIndicator extends StatefulWidget {
+class LiteLoadingIndicator extends StatefulWidget {
   final double? width;
   final double? height;
 
-  const LoadingIndicator({super.key, this.width, this.height});
+  const LiteLoadingIndicator({super.key, this.width, this.height});
 
   @override
-  State<LoadingIndicator> createState() => _LoadingIndicatorState();
+  State<LiteLoadingIndicator> createState() => _LiteLoadingIndicatorState();
 }
 
-class _LoadingIndicatorState extends State<LoadingIndicator>
+class _LiteLoadingIndicatorState extends State<LiteLoadingIndicator>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 

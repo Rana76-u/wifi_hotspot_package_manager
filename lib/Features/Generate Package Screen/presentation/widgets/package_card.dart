@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/stats_card_color_getter.dart';
 import 'package:wifi_hotspot_package_manager/Core/router/custom_router.dart';
-import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/package_details_screen.dart';
+import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/screens/package_details_screen.dart';
 
 class PackageCard extends StatelessWidget {
   final String title;
