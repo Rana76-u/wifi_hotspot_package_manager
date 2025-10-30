@@ -7,6 +7,7 @@ class CustomErrorIndicators {
 
   Widget messageWithRetryButton({
     required String message,
+    required String buttonText,
     required VoidCallback onRetry,
   }) {
     return Center(
@@ -15,7 +16,7 @@ class CustomErrorIndicators {
         children: [
           Text(message),
           SizedBox(height: 10),
-          ElevatedButton(onPressed: onRetry, child: Text('Retry')),
+          ElevatedButton(onPressed: onRetry, child: Text(buttonText)),
         ],
       ),
     );

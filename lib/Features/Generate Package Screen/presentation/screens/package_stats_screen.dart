@@ -58,6 +58,7 @@ class PackageStatsScreen extends StatelessWidget {
                             : state.isErrorStats
                             ? CustomErrorIndicators().messageWithRetryButton(
                                 message: 'Failed to load stats',
+                                buttonText: 'Retry',
                                 onRetry: () => _onRefresh(context),
                               )
                             : Column(

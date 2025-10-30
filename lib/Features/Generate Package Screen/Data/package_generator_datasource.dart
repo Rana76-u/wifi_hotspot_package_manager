@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:wifi_hotspot_package_manager/Core/network/crud_pipeline.dart';
 import 'package:wifi_hotspot_package_manager/Core/offline_storage.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/domain/entities/stats.dart';
+import 'package:wifi_hotspot_package_manager/Shared/Entities/package.dart';
 
 class PackageGeneratorDatasource {
   Future<List<Stats>> packageStats() async {
@@ -30,7 +31,7 @@ class PackageGeneratorDatasource {
     }
   }
 
-  Future<dynamic> generate(String packageType) async {
+  Future<Package> generate(String packageType) async {
     String userId = await OfflineStorage().getUserId();
 
     final body = jsonEncode({
@@ -38,6 +39,21 @@ class PackageGeneratorDatasource {
       "p_sold_by": userId,
     });
 
-    return await CrudPipeline().perform('generate_package', body, 'post');
+    final response = await CrudPipeline().perform(
+      'generate_package',
+      body,
+      'post',
+    );
+
+    final package = Package(
+      name: response[0]['name'],
+      code: response[0]['code'],
+      activeTime: response[0]['active_time'],
+      validity: response[0]['validity'],
+      loginLink: response[0]['login_link'],
+      price: response[0]['price'],
+    );
+
+    return package;
   }
 }

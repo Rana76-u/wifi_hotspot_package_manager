@@ -11,9 +11,13 @@ class PackageGeneratorBloc
           isLoadingStats: false,
           isErrorStats: false,
           stats: [],
+          isLoadingPackage: false,
+          isErrorPackage: false,
+          package: null,
         ),
       ) {
     on<LoadPackageStatsEvent>(onLoadPackageStatsEvent);
+    on<GeneratePackageEvent>(onGeneratePackageEvent);
   }
 
   void onLoadPackageStatsEvent(LoadPackageStatsEvent event, emit) async {
@@ -25,6 +29,19 @@ class PackageGeneratorBloc
       emit(state.copyWith(isLoadingStats: false, stats: stats));
     } catch (e) {
       emit(state.copyWith(isLoadingStats: false, isErrorStats: true));
+    }
+  }
+
+  void onGeneratePackageEvent(GeneratePackageEvent event, emit) async {
+    emit(state.copyWith(isLoadingPackage: true, isErrorPackage: false));
+
+    try {
+      final package = await PackageGeneratorDatasource().generate(
+        event.packageType,
+      );
+      emit(state.copyWith(isLoadingPackage: false, package: package));
+    } catch (e) {
+      emit(state.copyWith(isLoadingPackage: false, isErrorPackage: true));
     }
   }
 }

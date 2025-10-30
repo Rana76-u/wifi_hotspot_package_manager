@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/stats_card_color_getter.dart';
 import 'package:wifi_hotspot_package_manager/Core/router/custom_router.dart';
+import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_event.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/screens/package_details_screen.dart';
+import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_bloc.dart';
 
 class PackageCard extends StatelessWidget {
   final String title;
@@ -21,10 +24,10 @@ class PackageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        CustomRouter().goto(
-          context,
-          PackageDetailsScreen(packageType: packageType),
+        context.read<PackageGeneratorBloc>().add(
+          GeneratePackageEvent(packageType: packageType),
         );
+        CustomRouter().goto(context, PackageDetailsScreen());
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
