@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:icons_plus/icons_plus.dart';
 import 'package:wifi_hotspot_package_manager/Core/offline_storage.dart';
+import 'package:wifi_hotspot_package_manager/Core/router/custom_router.dart';
+import 'package:wifi_hotspot_package_manager/Features/Login%20Screen/presentation/login.dart';
+import 'package:wifi_hotspot_package_manager/Shared/custom_snackbar.dart';
 import 'package:wifi_hotspot_package_manager/Shared/logo.dart';
 
 // Reusable Custom AppBar Widget
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String subtitle;
+  final bool? enableBackButton;
+  final Function? onBackButtonPressed;
 
-  const CustomAppBar({super.key, required this.subtitle});
+  const CustomAppBar({
+    super.key,
+    required this.subtitle,
+    this.enableBackButton,
+    this.onBackButtonPressed,
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(70);
@@ -19,12 +29,13 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     } else if (names.isNotEmpty) {
       return names[0].substring(0, names[0].length >= 2 ? 2 : 1).toUpperCase();
     }
-    return 'AU';
+    return 'AZ';
   }
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      automaticallyImplyLeading: enableBackButton ?? false,
       backgroundColor: Colors.white,
       elevation: 0,
       toolbarHeight: 70,
@@ -79,7 +90,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                     radius: 20,
                     backgroundColor: const Color(0xFF2196F3),
                     child: Text(
-                      _getInitials(snapshot.data!['u_name']),
+                      _getInitials((snapshot.data!['u_name'])),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
@@ -98,7 +109,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                           children: [
                             // username
                             Text(
-                              snapshot.data!['u_name'],
+                              (snapshot.data!['u_name']),
                               style: const TextStyle(
                                 color: Colors.black87,
                                 fontSize: 14,
@@ -108,7 +119,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                             const SizedBox(height: 2),
                             // phone number
                             Text(
-                              snapshot.data!['u_phone'],
+                              (snapshot.data!['u_phone']),
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -126,7 +137,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                snapshot.data!['u_role'],
+                                (snapshot.data!['u_role']),
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 11,
@@ -139,6 +150,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
                     const PopupMenuDivider(),
+                    // Profile Page
                     PopupMenuItem<String>(
                       value: 'profile',
                       child: Row(
@@ -153,21 +165,37 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                         ],
                       ),
                     ),
+
+                    // Logout
                     PopupMenuItem<String>(
                       value: 'logout',
-                      child: Row(
-                        children: const [
-                          Icon(
-                            EvaIcons.log_out_outline,
-                            size: 20,
-                            color: Colors.red,
-                          ),
-                          SizedBox(width: 12),
-                          Text(
-                            'Log out',
-                            style: TextStyle(fontSize: 14, color: Colors.red),
-                          ),
-                        ],
+                      child: GestureDetector(
+                        onTap: () async {
+                          await OfflineStorage().removeUserInfo();
+                          if (context.mounted) {
+                            CustomRouter().goto(context, const LoginScreen());
+                            CustomSnackBar.show(
+                              context: context,
+                              message: 'Logout Successful',
+                              type: SnackBarType.success,
+                              duration: const Duration(seconds: 3),
+                            );
+                          }
+                        },
+                        child: Row(
+                          children: const [
+                            Icon(
+                              EvaIcons.log_out_outline,
+                              size: 20,
+                              color: Colors.red,
+                            ),
+                            SizedBox(width: 12),
+                            Text(
+                              'Log out',
+                              style: TextStyle(fontSize: 14, color: Colors.red),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

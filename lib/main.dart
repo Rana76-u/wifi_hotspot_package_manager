@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Core/theme/app_theme.dart';
+import 'package:wifi_hotspot_package_manager/Features/Dashboard/presentation/bloc/dashboard_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Features/Dashboard/presentation/bloc/dashboard_event.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Features/Login%20Screen/presentation/auth_gate.dart';
 
@@ -14,7 +16,12 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [BlocProvider(create: (context) => PackageGeneratorBloc())],
+      providers: [
+        BlocProvider(create: (context) => PackageGeneratorBloc()),
+        BlocProvider(
+          create: (context) => DashboardBloc()..add(LoadDashboardInitialData()),
+        ),
+      ],
       child: MaterialApp(
         title: 'Package Manager App',
         theme: lightTheme,

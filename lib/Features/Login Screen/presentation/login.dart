@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Core/offline_storage.dart';
+import 'package:wifi_hotspot_package_manager/Core/router/custom_router.dart';
+import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_event.dart';
 import 'package:wifi_hotspot_package_manager/Features/Login%20Screen/data/login_datasource.dart';
+import 'package:wifi_hotspot_package_manager/Shared/custom_bottom_nav.dart';
 import 'package:wifi_hotspot_package_manager/Shared/custom_button.dart';
 import 'package:wifi_hotspot_package_manager/Shared/custom_snackbar.dart';
 import 'package:wifi_hotspot_package_manager/Shared/custom_textfield.dart';
@@ -56,11 +61,16 @@ class _LoginScreenState extends State<LoginScreen> {
           duration: const Duration(seconds: 3),
         );
 
-        OfflineStorage().storeUserInfo(
+        await OfflineStorage().storeUserInfo(
           result,
           phoneController.text,
           passwordController.text,
         );
+
+        if (mounted) {
+          context.read<PackageGeneratorBloc>().add(LoadPackageStatsEvent());
+          CustomRouter().goto(context, const CustomBottomNav(initialIndex: 0));
+        }
       }
       // if failed then show snackbar
       else if (result[0]['message'] == 'failed' && mounted) {

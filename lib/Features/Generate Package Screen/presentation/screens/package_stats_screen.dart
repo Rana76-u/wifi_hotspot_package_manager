@@ -27,83 +27,97 @@ class PackageStatsScreen extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        return Scaffold(
-          appBar: CustomAppBar(subtitle: 'Generate Package'),
-          backgroundColor: Colors.grey[50],
-          body: RefreshIndicator(
-            onRefresh: () => _onRefresh(context),
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Header Card
-                      HeaderCard(),
-                      const SizedBox(height: 24),
-                      // Package Selection Title
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 17,
-                          vertical: 20,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(width: 0.5, color: Colors.grey),
-                        ),
-                        child: state.isLoadingStats
-                            ? CustomLoadingIndicators().general()
-                            : state.isErrorStats
-                            ? CustomErrorIndicators().messageWithRetryButton(
-                                message: 'Failed to load stats',
-                                buttonText: 'Retry',
-                                onRetry: () => _onRefresh(context),
-                              )
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Select Package Type',
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.black87,
+        return PopScope(
+          canPop: false,
+          child: Scaffold(
+            appBar: CustomAppBar(
+              subtitle: 'Generate Package',
+              enableBackButton: false,
+            ),
+            backgroundColor: Colors.grey[50],
+            body: RefreshIndicator(
+              onRefresh: () => _onRefresh(context),
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Header Card
+                        HeaderCard(),
+                        const SizedBox(height: 24),
+                        // Package Selection Title
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 17,
+                            vertical: 20,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(width: 0.5, color: Colors.grey),
+                          ),
+                          child: state.isLoadingStats
+                              ? CustomLoadingIndicators().general()
+                              : state.isErrorStats
+                              ? CustomErrorIndicators().messageWithRetryButton(
+                                  message: 'Failed to load stats',
+                                  buttonText: 'Retry',
+                                  onRetry: () => _onRefresh(context),
+                                )
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Select Package Type',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 20),
-                                  ListView.builder(
-                                    shrinkWrap: true,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemCount: state.stats.length,
-                                    itemBuilder: (context, index) {
-                                      return Padding(
-                                        padding: EdgeInsets.only(
-                                          bottom: index < state.stats.length - 1
-                                              ? 12
-                                              : 0,
-                                        ),
-                                        child: PackageCard(
-                                          title:
-                                              '${state.stats[index].packageType} Days Package',
-                                          price:
-                                              '${state.stats[index].price} SAR',
-                                          available:
-                                              '${state.stats[index].count} available',
-                                          packageType: state
-                                              .stats[index]
-                                              .packageType
-                                              .toString(),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ],
-                              ),
-                      ),
-                    ],
+                                    const SizedBox(height: 20),
+                                    state.stats.isEmpty
+                                        ? const Center(
+                                            child: Text(
+                                              'No packages available',
+                                            ),
+                                          )
+                                        : ListView.builder(
+                                            shrinkWrap: true,
+                                            physics:
+                                                const NeverScrollableScrollPhysics(),
+                                            itemCount: state.stats.length,
+                                            itemBuilder: (context, index) {
+                                              return Padding(
+                                                padding: EdgeInsets.only(
+                                                  bottom:
+                                                      index <
+                                                          state.stats.length - 1
+                                                      ? 12
+                                                      : 0,
+                                                ),
+                                                child: PackageCard(
+                                                  title:
+                                                      '${state.stats[index].packageType} Days Package',
+                                                  price:
+                                                      '${state.stats[index].price} SAR',
+                                                  available:
+                                                      '${state.stats[index].count} available',
+                                                  packageType: state
+                                                      .stats[index]
+                                                      .packageType
+                                                      .toString(),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                  ],
+                                ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

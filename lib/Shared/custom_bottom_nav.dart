@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:icons_plus/icons_plus.dart';
+import 'package:wifi_hotspot_package_manager/Core/offline_storage.dart';
+import 'package:wifi_hotspot_package_manager/Features/Dashboard/presentation/pages/admin_dashboard.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/screens/package_stats_screen.dart';
 
 class CustomBottomNav extends StatefulWidget {
@@ -15,11 +17,22 @@ class _MainLayoutState extends State<CustomBottomNav>
   late int _selectedIndex;
   late PageController _pageController;
 
+  String _userType = '';
+
   @override
   void initState() {
     super.initState();
+    _getUser();
     _selectedIndex = widget.initialIndex;
     _pageController = PageController(initialPage: widget.initialIndex);
+  }
+
+  void _getUser() {
+    OfflineStorage().getUserType().then((value) {
+      setState(() {
+        _userType = value;
+      });
+    });
   }
 
   @override
@@ -62,7 +75,9 @@ class _MainLayoutState extends State<CustomBottomNav>
             case 0:
               return PackageStatsScreen();
             case 1:
-              return const Scaffold(body: Center(child: Text('Page 2')));
+              return _userType == 'admin'
+                  ? AdminDashboard()
+                  : const Scaffold(body: Center(child: Text('Page 2')));
             case 2:
               return const Scaffold(body: Center(child: Text('Page 3')));
             case 3:

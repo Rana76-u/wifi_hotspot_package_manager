@@ -1,7 +1,11 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class OfflineStorage {
-  void storeUserInfo(dynamic result, String phone, String password) async {
+  Future<void> storeUserInfo(
+    dynamic result,
+    String phone,
+    String password,
+  ) async {
     final pref = await SharedPreferences.getInstance();
     await pref.setString('u_id', result[0]['id']);
     await pref.setString('u_name', result[0]['name']);
@@ -27,11 +31,26 @@ class OfflineStorage {
 
   Future<bool> isLoggedIn() async {
     final pref = await SharedPreferences.getInstance();
-    return pref.getString('u_id')!.isNotEmpty || pref.getString('u_id')! != '';
+    final id = pref.getString('u_id');
+    return id != null && id.isNotEmpty;
   }
 
   Future<String> getUserId() async {
     final pref = await SharedPreferences.getInstance();
     return pref.getString('u_id')!;
+  }
+
+  Future<String> getUserType() async {
+    final pref = await SharedPreferences.getInstance();
+    return pref.getString('u_role')!;
+  }
+
+  Future<void> removeUserInfo() async {
+    final pref = await SharedPreferences.getInstance();
+    await pref.remove('u_id');
+    await pref.remove('u_name');
+    await pref.remove('u_role');
+    await pref.remove('u_phone');
+    await pref.remove('u_password');
   }
 }
