@@ -29,10 +29,6 @@ class DashboardDatasource {
 
     final List<AgentPerformance> agentPerformance = [];
     for (int i = 0; i < response.length; i++) {
-      print(response[i]['rank']);
-      print(response[i]['name']);
-      print(response[i]['total_count']);
-      print(response[i]['total_price']);
       agentPerformance.add(
         AgentPerformance(
           rank: response[i]['rank'],
