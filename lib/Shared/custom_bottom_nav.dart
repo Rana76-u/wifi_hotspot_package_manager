@@ -3,6 +3,7 @@ import 'package:icons_plus/icons_plus.dart';
 import 'package:wifi_hotspot_package_manager/Core/offline_storage.dart';
 import 'package:wifi_hotspot_package_manager/Features/Dashboard/presentation/pages/admin_dashboard.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/screens/package_stats_screen.dart';
+import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/pages/package_management_screen.dart';
 
 class CustomBottomNav extends StatefulWidget {
   final int initialIndex;
@@ -79,7 +80,9 @@ class _MainLayoutState extends State<CustomBottomNav>
                   ? AdminDashboard()
                   : const Scaffold(body: Center(child: Text('Page 2')));
             case 2:
-              return const Scaffold(body: Center(child: Text('Page 3')));
+              return _userType == 'admin'
+                  ? PackageManagementScreen()
+                  : const Scaffold(body: Center(child: Text('Page 3')));
             case 3:
             default:
               return const Scaffold(body: Center(child: Text('Page 4')));

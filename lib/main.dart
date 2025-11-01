@@ -5,8 +5,11 @@ import 'package:wifi_hotspot_package_manager/Features/Dashboard/presentation/blo
 import 'package:wifi_hotspot_package_manager/Features/Dashboard/presentation/bloc/dashboard_event.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Features/Login%20Screen/presentation/auth_gate.dart';
+import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_event.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const MainApp());
 }
 
@@ -20,6 +23,10 @@ class MainApp extends StatelessWidget {
         BlocProvider(create: (context) => PackageGeneratorBloc()),
         BlocProvider(
           create: (context) => DashboardBloc()..add(LoadDashboardInitialData()),
+        ),
+        BlocProvider(
+          create: (context) =>
+              PackageManagementBloc()..add(LoadPackageManagementInitialData()),
         ),
       ],
       child: MaterialApp(
