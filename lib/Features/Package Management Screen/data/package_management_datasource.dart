@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:wifi_hotspot_package_manager/Core/network/crud_pipeline.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/package.dart';
 
@@ -8,8 +10,9 @@ class PackageManagementDataSource {
     return response[0]['total_count'];
   }
 
-  Future<List<Package>> fetchPackages(String tab) async {
-    final endpoint = 'get_${tab.toLowerCase()}_packages?p_limit=10&p_offset=0';
+  Future<List<Package>> fetchPackages(String tab, int limit, int offset) async {
+    final endpoint =
+        'get_${tab.toLowerCase()}_packages?p_limit=$limit&p_offset=$offset';
     final response = await CrudPipeline().perform(endpoint, null, 'get');
 
     List<Package> packages = [];
@@ -29,5 +32,48 @@ class PackageManagementDataSource {
       );
     }
     return packages;
+  }
+
+  Future<dynamic> addPackage(Package package) async {
+    final endpoint = 'add_package';
+    final body = jsonEncode({
+      "p_name": package.name,
+      "p_code": package.code,
+      "p_active_time": package.activeTime,
+      "p_validity": package.validity,
+      "p_price": package.price,
+      "p_package_type": package.activeTime,
+      "p_login_link": package.loginLink,
+    });
+
+    return await CrudPipeline().perform(endpoint, body, 'post');
+  }
+
+  Future<dynamic> updatePackage(Package package) async {
+    final endpoint = 'update_package';
+    final body = jsonEncode({
+      "p_id": package.id,
+      "p_name": package.name,
+      "p_code": package.code,
+      "p_active_time": package.activeTime,
+      "p_validity": package.validity,
+      "p_price": package.price,
+      "p_package_type": package.activeTime,
+      "p_login_link": package.loginLink,
+    });
+
+    return await CrudPipeline().perform(endpoint, body, 'post');
+  }
+
+  Future<dynamic> deletePackage(String id) async {
+    final endpoint = 'delete_package';
+    final body = jsonEncode({"p_package_id": id});
+    return await CrudPipeline().perform(endpoint, body, 'post');
+  }
+
+  Future<dynamic> restorePackage(String id) async {
+    final endpoint = 'restore_package';
+    final body = jsonEncode({"p_package_id": id});
+    return await CrudPipeline().perform(endpoint, body, 'post');
   }
 }

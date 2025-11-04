@@ -1,10 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Core/helper%20functions/copy_func.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/stats_card_color_getter.dart';
+import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_event.dart';
+import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/widgets/add_edit_package_bottomsheet.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/package.dart';
 
 class AvailablePackageCard extends StatelessWidget {
   final Package package;
   const AvailablePackageCard({super.key, required this.package});
+
+  void _showEditPackageBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => AddPackageBottomSheet(package: package),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,9 +96,20 @@ class AvailablePackageCard extends StatelessWidget {
           // Actions - Copy All, Open in Browser, Share, Delete
           Row(
             children: [
+              // Copy All
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () {},
+                  onPressed: () async {
+                    Copy().copyAllOfPackage(
+                      context,
+                      package.name,
+                      package.code,
+                      package.activeTime.toString(),
+                      package.validity.toString(),
+                      package.loginLink,
+                      package.price.toString(),
+                    );
+                  },
                   icon: const Icon(Icons.copy, size: 16),
                   label: const Text('Copy All'),
                   style: OutlinedButton.styleFrom(
@@ -98,8 +123,11 @@ class AvailablePackageCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
 
+              // Edit
               IconButton(
-                onPressed: () {},
+                onPressed: () {
+                  _showEditPackageBottomSheet(context);
+                },
                 icon: const Icon(Icons.edit),
                 style: IconButton.styleFrom(
                   side: const BorderSide(color: Color(0xFFE0E0E0)),
@@ -109,8 +137,42 @@ class AvailablePackageCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 2),
+
+              // Delete
               IconButton(
-                onPressed: () {},
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AlertDialog(
+                        title: const Text('Delete Item'),
+                        content: const Text(
+                          'Are you sure you want to delete this item?',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop(); // Close dialog
+                            },
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              context.read<PackageManagementBloc>().add(
+                                DeletePackageEvent(id: package.id!),
+                              );
+                              Navigator.of(context).pop(); // Close dialog
+                            },
+                            child: const Text(
+                              'Delete',
+                              style: TextStyle(color: Colors.red),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                },
                 icon: const Icon(Icons.delete_outline),
                 style: IconButton.styleFrom(
                   side: const BorderSide(color: Color(0xFFE0E0E0)),

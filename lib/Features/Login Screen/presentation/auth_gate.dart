@@ -27,6 +27,7 @@ class _AuthGateState extends State<AuthGate> {
 
   void _isLoggedIn() async {
     isLoggedIn = await OfflineStorage().isLoggedIn();
+    if (!mounted) return;
     setState(() {
       isLoading = false;
     });

@@ -6,8 +6,15 @@ class PackageManagementState {
   final String selectedTab;
   final List<Package> availablePackages;
   final List<Package> soldPackages;
-  final bool isLoading;
+  final bool isRefreshing;
   final bool isError;
+  final bool isLoadingAvailablePackages;
+  final bool isLoadingSoldPackages;
+  final bool isAddingOrUpdatingPackage;
+  final String packageAddingOrUpdatingError;
+  final String packageDeletingError;
+  final int limit;
+  final int offset;
 
   PackageManagementState({
     required this.availablePackageCount,
@@ -15,8 +22,15 @@ class PackageManagementState {
     required this.selectedTab,
     required this.availablePackages,
     required this.soldPackages,
-    required this.isLoading,
+    required this.isRefreshing,
     required this.isError,
+    required this.isLoadingAvailablePackages,
+    required this.isLoadingSoldPackages,
+    required this.isAddingOrUpdatingPackage,
+    required this.packageAddingOrUpdatingError,
+    required this.packageDeletingError,
+    required this.limit,
+    required this.offset,
   });
 
   PackageManagementState copyWith({
@@ -25,8 +39,15 @@ class PackageManagementState {
     String? selectedTab,
     List<Package>? availablePackages,
     List<Package>? soldPackages,
-    bool? isLoading,
+    bool? isRefreshing,
     bool? isError,
+    bool? isLoadingAvailablePackages,
+    bool? isLoadingSoldPackages,
+    bool? isAddingOrUpdatingPackage,
+    String? packageAddingOrUpdatingError,
+    String? packageDeletingError,
+    int? limit,
+    int? offset,
   }) {
     return PackageManagementState(
       availablePackageCount:
@@ -35,8 +56,19 @@ class PackageManagementState {
       selectedTab: selectedTab ?? this.selectedTab,
       availablePackages: availablePackages ?? this.availablePackages,
       soldPackages: soldPackages ?? this.soldPackages,
-      isLoading: isLoading ?? this.isLoading,
+      isRefreshing: isRefreshing ?? this.isRefreshing,
       isError: isError ?? this.isError,
+      isLoadingAvailablePackages:
+          isLoadingAvailablePackages ?? this.isLoadingAvailablePackages,
+      isLoadingSoldPackages:
+          isLoadingSoldPackages ?? this.isLoadingSoldPackages,
+      isAddingOrUpdatingPackage:
+          isAddingOrUpdatingPackage ?? this.isAddingOrUpdatingPackage,
+      packageAddingOrUpdatingError:
+          packageAddingOrUpdatingError ?? this.packageAddingOrUpdatingError,
+      packageDeletingError: packageDeletingError ?? this.packageDeletingError,
+      limit: limit ?? this.limit,
+      offset: offset ?? this.offset,
     );
   }
 }

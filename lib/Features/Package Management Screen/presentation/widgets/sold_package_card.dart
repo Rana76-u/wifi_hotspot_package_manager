@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Core/helper%20functions/copy_func.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/stats_card_color_getter.dart';
+import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_event.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/package.dart';
 
 class SoldPackageCard extends StatelessWidget {
@@ -108,7 +112,17 @@ class SoldPackageCard extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () {},
+                  onPressed: () {
+                    Copy().copyAllOfPackage(
+                      context,
+                      package.name,
+                      package.code,
+                      package.activeTime.toString(),
+                      package.validity.toString(),
+                      package.loginLink,
+                      package.price.toString(),
+                    );
+                  },
                   icon: const Icon(Icons.copy, size: 16),
                   label: const Text('Copy All'),
                   style: OutlinedButton.styleFrom(
@@ -123,7 +137,42 @@ class SoldPackageCard extends StatelessWidget {
 
               const SizedBox(width: 8),
               OutlinedButton.icon(
-                onPressed: () {},
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AlertDialog(
+                        title: const Text('Restore Package'),
+                        content: const Text(
+                          'Are you sure you want to restore this package?',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop(); // Close dialog
+                            },
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              context.read<PackageManagementBloc>().add(
+                                RestorePackageEvent(
+                                  context: context,
+                                  id: package.id!,
+                                ),
+                              );
+                              Navigator.of(context).pop(); // Close dialog
+                            },
+                            child: const Text(
+                              'Restore',
+                              style: TextStyle(color: Colors.red),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                },
                 icon: const Icon(Icons.refresh),
                 label: const Text('Restore'),
                 style: OutlinedButton.styleFrom(

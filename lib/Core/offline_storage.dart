@@ -37,12 +37,12 @@ class OfflineStorage {
 
   Future<String> getUserId() async {
     final pref = await SharedPreferences.getInstance();
-    return pref.getString('u_id')!;
+    return pref.getString('u_id') ?? '';
   }
 
   Future<String> getUserType() async {
     final pref = await SharedPreferences.getInstance();
-    return pref.getString('u_role')!;
+    return pref.getString('u_role') ?? '';
   }
 
   Future<void> removeUserInfo() async {
