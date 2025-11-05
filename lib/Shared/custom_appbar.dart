@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:icons_plus/icons_plus.dart';
+import 'package:wifi_hotspot_package_manager/Core/helper%20functions/get_initials.dart';
 import 'package:wifi_hotspot_package_manager/Core/offline_storage.dart';
 import 'package:wifi_hotspot_package_manager/Core/router/custom_router.dart';
 import 'package:wifi_hotspot_package_manager/Features/Login%20Screen/presentation/login.dart';
+import 'package:wifi_hotspot_package_manager/Features/Profile/presentation/pages/profile.dart';
 import 'package:wifi_hotspot_package_manager/Shared/custom_snackbar.dart';
 import 'package:wifi_hotspot_package_manager/Shared/logo.dart';
 
@@ -21,16 +23,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Size get preferredSize => const Size.fromHeight(70);
-
-  String _getInitials(String name) {
-    List<String> names = name.trim().split(' ');
-    if (names.length >= 2) {
-      return '${names[0][0]}${names[1][0]}'.toUpperCase();
-    } else if (names.isNotEmpty) {
-      return names[0].substring(0, names[0].length >= 2 ? 2 : 1).toUpperCase();
-    }
-    return 'AZ';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,12 +77,39 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
+                  onSelected: (value) async {
+                    if (value == 'profile') {
+                      // if the page is already not profile then only redirect
+                      CustomRouter().goto(
+                        context,
+                        const ProfileScreen(),
+                        routeName: '/profile',
+                      );
+                    } else if (value == 'logout') {
+                      await OfflineStorage().removeUserInfo();
+                      if (context.mounted) {
+                        CustomRouter().goto(
+                          context,
+                          const LoginScreen(),
+                          routeName: '/login',
+                        );
+                        CustomSnackBar.show(
+                          context: context,
+                          message: 'Logout Successful',
+                          type: SnackBarType.success,
+                          duration: const Duration(seconds: 3),
+                        );
+                      }
+                    }
+                  },
                   child: // Profile Logo out of username's two letter
                   CircleAvatar(
                     radius: 20,
                     backgroundColor: const Color(0xFF2196F3),
                     child: Text(
-                      _getInitials((snapshot.data!['u_name'])),
+                      GetInitials().getUsernameInitials(
+                        (snapshot.data!['u_name']),
+                      ),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
@@ -98,7 +117,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
                   ),
-
                   itemBuilder: (BuildContext context) => [
                     PopupMenuItem<String>(
                       enabled: false,
@@ -165,37 +183,22 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                         ],
                       ),
                     ),
-
                     // Logout
                     PopupMenuItem<String>(
                       value: 'logout',
-                      child: GestureDetector(
-                        onTap: () async {
-                          await OfflineStorage().removeUserInfo();
-                          if (context.mounted) {
-                            CustomRouter().goto(context, const LoginScreen());
-                            CustomSnackBar.show(
-                              context: context,
-                              message: 'Logout Successful',
-                              type: SnackBarType.success,
-                              duration: const Duration(seconds: 3),
-                            );
-                          }
-                        },
-                        child: Row(
-                          children: const [
-                            Icon(
-                              EvaIcons.log_out_outline,
-                              size: 20,
-                              color: Colors.red,
-                            ),
-                            SizedBox(width: 12),
-                            Text(
-                              'Log out',
-                              style: TextStyle(fontSize: 14, color: Colors.red),
-                            ),
-                          ],
-                        ),
+                      child: Row(
+                        children: const [
+                          Icon(
+                            EvaIcons.log_out_outline,
+                            size: 20,
+                            color: Colors.red,
+                          ),
+                          SizedBox(width: 12),
+                          Text(
+                            'Log out',
+                            style: TextStyle(fontSize: 14, color: Colors.red),
+                          ),
+                        ],
                       ),
                     ),
                   ],

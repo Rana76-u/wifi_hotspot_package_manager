@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_event.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_state.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/widgets/agent_list_item.dart';
+import 'package:wifi_hotspot_package_manager/Shared/Errors/custom_error_indicators.dart';
+import 'package:wifi_hotspot_package_manager/Shared/Loading%20Indicators/custom_loading_indicators.dart';
 
 class AgentListCard extends StatelessWidget {
-  const AgentListCard({super.key});
+  final AgentManagementState state;
+  const AgentListCard({super.key, required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -31,36 +38,25 @@ class AgentListCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          AgentListItem(
-            name: 'Sarah Agent',
-            initials: 'SA',
-            color: const Color(0xFF4169FF),
-            todaySales: 0,
-            monthSales: 0,
-            totalSales: 12,
-            totalAmount: '415.00 SAR',
-            isTop: true,
-          ),
-          const SizedBox(height: 12),
-          AgentListItem(
-            name: 'Mike Agent',
-            initials: 'MA',
-            color: const Color(0xFF4169FF),
-            todaySales: 0,
-            monthSales: 2,
-            totalSales: 9,
-            totalAmount: '285.00 SAR',
-          ),
-          const SizedBox(height: 12),
-          AgentListItem(
-            name: 'John Agent',
-            initials: 'JA',
-            color: const Color(0xFF4169FF),
-            todaySales: 0,
-            monthSales: 1,
-            totalSales: 9,
-            totalAmount: '250.00 SAR',
-          ),
+          state.isLoadingAgents
+              ? CustomLoadingIndicators().general()
+              : state.isErrorAgents
+              ? CustomErrorIndicators().messageWithRetryButton(
+                  message: 'Failed to load agents. Try again',
+                  buttonText: 'Retry',
+                  onRetry: () async {
+                    context.read<AgentManagementBloc>().add(LoadAgentsEvent());
+                  },
+                )
+              : ListView.builder(
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemCount: state.agents.length,
+                  itemBuilder: (context, index) {
+                    final agent = state.agents[index];
+                    return AgentListItem(agent: agent);
+                  },
+                ),
         ],
       ),
     );

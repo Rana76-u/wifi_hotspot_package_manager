@@ -1,30 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:wifi_hotspot_package_manager/Core/helper%20functions/get_initials.dart';
+import 'package:wifi_hotspot_package_manager/Shared/Entities/agent_performance.dart';
 
 class AgentListItem extends StatelessWidget {
-  final String name;
-  final String initials;
-  final Color color;
-  final int todaySales;
-  final int monthSales;
-  final int totalSales;
-  final String totalAmount;
-  final bool isTop;
+  final AgentPerformance agent;
 
-  const AgentListItem({
-    super.key,
-    required this.name,
-    required this.initials,
-    required this.color,
-    required this.todaySales,
-    required this.monthSales,
-    required this.totalSales,
-    required this.totalAmount,
-    this.isTop = false,
-  });
+  const AgentListItem({super.key, required this.agent});
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFFFAFAFF),
@@ -38,12 +24,12 @@ class AgentListItem extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: color,
+              color: Colors.blue,
               borderRadius: BorderRadius.circular(50),
             ),
             child: Center(
               child: Text(
-                initials,
+                GetInitials().getUsernameInitials(agent.name),
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -53,21 +39,22 @@ class AgentListItem extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 16),
-          // Name and Stats
+          // Name and sale
           Expanded(
             child: Column(
               children: [
+                // name, top or not
                 Row(
                   children: [
                     Text(
-                      name,
+                      agent.name,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF111827),
                       ),
                     ),
-                    if (isTop) ...[
+                    if (agent.rank == 1) ...[
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -91,6 +78,7 @@ class AgentListItem extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
+                // Total Sale
                 Row(
                   children: [
                     const Text(
@@ -100,7 +88,7 @@ class AgentListItem extends StatelessWidget {
 
                     const SizedBox(width: 4),
                     Text(
-                      totalAmount,
+                      '${agent.salesAmount} SAR',
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,

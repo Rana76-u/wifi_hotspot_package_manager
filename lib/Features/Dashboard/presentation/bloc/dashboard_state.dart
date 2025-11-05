@@ -1,4 +1,4 @@
-import 'package:wifi_hotspot_package_manager/Features/Dashboard/domain/entities/agent_performance.dart';
+import 'package:wifi_hotspot_package_manager/Shared/Entities/agent_performance.dart';
 
 class DashboardState {
   final num todaySaleCount;

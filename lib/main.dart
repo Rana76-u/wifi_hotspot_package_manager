@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Core/theme/app_theme.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_event.dart';
 import 'package:wifi_hotspot_package_manager/Features/Dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Features/Dashboard/presentation/bloc/dashboard_event.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_bloc.dart';
@@ -27,6 +29,9 @@ class MainApp extends StatelessWidget {
         BlocProvider(
           create: (context) =>
               PackageManagementBloc()..add(LoadPackageManagementInitialData()),
+        ),
+        BlocProvider(
+          create: (context) => AgentManagementBloc()..add(LoadAgentsEvent()),
         ),
       ],
       child: MaterialApp(

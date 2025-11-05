@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:icons_plus/icons_plus.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_event.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_state.dart';
 
 class AgentManagementScreenHeaderCard extends StatelessWidget {
-  const AgentManagementScreenHeaderCard({super.key});
+  final AgentManagementState state;
+  const AgentManagementScreenHeaderCard({super.key, required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -29,11 +34,11 @@ class AgentManagementScreenHeaderCard extends StatelessWidget {
               const SizedBox(width: 16),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text('Total Agents', style: TextStyle(fontSize: 14)),
                   SizedBox(height: 4),
                   Text(
-                    '3',
+                    '${state.agentCount}',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -45,7 +50,9 @@ class AgentManagementScreenHeaderCard extends StatelessWidget {
             ],
           ),
           ElevatedButton.icon(
-            onPressed: () {},
+            onPressed: () {
+              context.read<AgentManagementBloc>().add(AddAgentEvent());
+            },
             icon: const Icon(Icons.add, size: 18),
             label: const Text('Add Agent'),
             style: ElevatedButton.styleFrom(

@@ -1,5 +1,5 @@
 import 'package:wifi_hotspot_package_manager/Core/network/crud_pipeline.dart';
-import 'package:wifi_hotspot_package_manager/Features/Dashboard/domain/entities/agent_performance.dart';
+import 'package:wifi_hotspot_package_manager/Shared/Entities/agent_performance.dart';
 import 'package:wifi_hotspot_package_manager/Features/Dashboard/domain/entities/sale_summary.dart';
 
 class DashboardDatasource {
@@ -31,6 +31,7 @@ class DashboardDatasource {
     for (int i = 0; i < response.length; i++) {
       agentPerformance.add(
         AgentPerformance(
+          id: response[i]['id'],
           rank: response[i]['rank'],
           name: response[i]['name'],
           packageCount: response[i]['total_count'],
