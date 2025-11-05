@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Features/Dashboard/data/dashboard_sales_data_provider.dart';
 import 'package:wifi_hotspot_package_manager/Features/Dashboard/presentation/bloc/dashboard_state.dart';
 import 'package:wifi_hotspot_package_manager/Features/Dashboard/presentation/widgets/agent_performance_card.dart';
-import 'package:wifi_hotspot_package_manager/Features/Dashboard/presentation/widgets/sales_overview_card.dart';
+import 'package:wifi_hotspot_package_manager/Shared/widgets/sales_overview_card.dart';
 import 'package:wifi_hotspot_package_manager/Shared/widgets/total_card.dart';
 import 'package:wifi_hotspot_package_manager/Shared/custom_appbar.dart';
 import 'package:wifi_hotspot_package_manager/Features/Dashboard/presentation/bloc/dashboard_bloc.dart';
@@ -32,6 +33,12 @@ class _AdminDashboardState extends State<AdminDashboard> {
         }
       },
       builder: (context, state) {
+        // Data Provider Dependency Injection
+        final salesDataProvider = DashboardSalesDataProvider(
+          state: state,
+          context: context,
+        );
+
         if (state.isLoading) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -69,7 +76,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                   const SizedBox(height: 24),
 
                   // Sales Overview Card
-                  SalesOverviewCard(state: state),
+                  SalesOverviewCard(dataProvider: salesDataProvider),
                   const SizedBox(height: 24),
 
                   // Agent Performance Card
