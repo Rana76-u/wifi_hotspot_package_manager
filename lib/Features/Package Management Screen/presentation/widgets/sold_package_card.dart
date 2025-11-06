@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/copy_func.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/stats_card_color_getter.dart';
-import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_bloc.dart';
-import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_event.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/package.dart';
 
 class SoldPackageCard extends StatelessWidget {
   final Package package;
-  const SoldPackageCard({super.key, required this.package});
+  final VoidCallback onRestore;
+  const SoldPackageCard({
+    super.key,
+    required this.package,
+    required this.onRestore,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -96,20 +98,27 @@ class SoldPackageCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           // Sold By
-          Row(
-            children: [
-              const Icon(Icons.person_outline, size: 16, color: Colors.black54),
-              const SizedBox(width: 6),
-              Text(
-                'Sold by: ${package.soldBy}',
-                style: const TextStyle(fontSize: 13),
-              ),
-            ],
-          ),
+          package.soldBy != null
+              ? Row(
+                  children: [
+                    const Icon(
+                      Icons.person_outline,
+                      size: 16,
+                      color: Colors.black54,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Sold by: ${package.soldBy}',
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  ],
+                )
+              : const SizedBox(),
           const Divider(thickness: 0.75, color: Color(0xFFE0E0E0), height: 12),
           // Actions - Copy All, Open in Browser, Share, Delete
           Row(
             children: [
+              // Copy All
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () {
@@ -136,6 +145,7 @@ class SoldPackageCard extends StatelessWidget {
               ),
 
               const SizedBox(width: 8),
+              // Restore
               OutlinedButton.icon(
                 onPressed: () {
                   showDialog(
@@ -155,12 +165,7 @@ class SoldPackageCard extends StatelessWidget {
                           ),
                           TextButton(
                             onPressed: () {
-                              context.read<PackageManagementBloc>().add(
-                                RestorePackageEvent(
-                                  context: context,
-                                  id: package.id!,
-                                ),
-                              );
+                              onRestore();
                               Navigator.of(context).pop(); // Close dialog
                             },
                             child: const Text(

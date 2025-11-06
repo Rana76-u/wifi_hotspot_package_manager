@@ -135,6 +135,18 @@ class _PackageManagementScreenState extends State<PackageManagementScreen> {
                                   itemBuilder: (context, index) {
                                     return SoldPackageCard(
                                       package: state.soldPackages[index],
+                                      onRestore: () {
+                                        context
+                                            .read<PackageManagementBloc>()
+                                            .add(
+                                              RestorePackageEvent(
+                                                context: context,
+                                                id: state
+                                                    .soldPackages[index]
+                                                    .id!,
+                                              ),
+                                            );
+                                      },
                                     );
                                   },
                                 ),

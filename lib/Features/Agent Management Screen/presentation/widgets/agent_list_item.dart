@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/get_initials.dart';
 import 'package:wifi_hotspot_package_manager/Core/router/custom_router.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_event.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/pages/agent_detail_page.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/agent_performance.dart';
 
@@ -13,6 +16,9 @@ class AgentListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
+        context.read<AgentManagementBloc>().add(
+          LoadAgentDetailsInitialEvent(agentId: agent.id),
+        );
         CustomRouter().goto(
           context,
           AgentDetailPage(agent: agent),

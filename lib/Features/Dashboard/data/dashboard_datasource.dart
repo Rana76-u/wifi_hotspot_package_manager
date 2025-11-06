@@ -1,6 +1,6 @@
 import 'package:wifi_hotspot_package_manager/Core/network/crud_pipeline.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/agent_performance.dart';
-import 'package:wifi_hotspot_package_manager/Features/Dashboard/domain/entities/sale_summary.dart';
+import 'package:wifi_hotspot_package_manager/Shared/Entities/sale_summary.dart';
 
 class DashboardDatasource {
   Future<SaleSummary> fetchSaleSummary(String period) async {

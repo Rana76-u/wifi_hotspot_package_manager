@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class CustomRouter {
   void goto(BuildContext context, Widget screen, {String? routeName}) {
-    if (isCurrentPage(context, routeName!)) {
+    if (routeName != null && isCurrentPage(context, routeName)) {
       return;
     }
     Navigator.of(context).push(
