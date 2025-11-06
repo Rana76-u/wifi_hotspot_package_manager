@@ -2,17 +2,67 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qr_bar_code/qr/qr.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/copy_func.dart';
+import 'package:wifi_hotspot_package_manager/Core/helper%20functions/thermal_printer_service.dart';
 import 'package:wifi_hotspot_package_manager/Core/router/custom_router.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_event.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_state.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/widgets/info_card.dart';
+import 'package:wifi_hotspot_package_manager/Shared/Entities/package.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Errors/custom_error_indicators.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Loading%20Indicators/custom_loading_indicators.dart';
 import 'package:wifi_hotspot_package_manager/Shared/custom_appbar.dart';
 
 class PackageDetailsScreen extends StatelessWidget {
-  const PackageDetailsScreen({super.key});
+  PackageDetailsScreen({super.key});
+
+  final ThermalPrinterService printerService = ThermalPrinterService();
+
+  Future<void> _handlePrint(BuildContext context, Package package) async {
+    try {
+      // Show loading indicator
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(child: CircularProgressIndicator()),
+      );
+
+      await printerService.printPackage(
+        name: package.name,
+        code: package.code,
+        activeTime: package.activeTime.toString(),
+        validity: package.validity.toString(),
+        loginLink: package.loginLink,
+        price: package.price.toString(),
+      );
+
+      // Close loading dialog
+      if (context.mounted) Navigator.of(context).pop();
+
+      // Show success message
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Print job sent successfully!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      // Close loading dialog
+      if (context.mounted) Navigator.of(context).pop();
+
+      // Show error message
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Print failed: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -233,6 +283,7 @@ class PackageDetailsScreen extends StatelessWidget {
                             // Action Buttons
                             Row(
                               children: [
+                                // Copy All Button
                                 Expanded(
                                   child: OutlinedButton.icon(
                                     onPressed: () {
@@ -263,9 +314,12 @@ class PackageDetailsScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 12),
+                                // Print Button
                                 Expanded(
                                   child: OutlinedButton.icon(
-                                    onPressed: () {},
+                                    onPressed: () {
+                                      _handlePrint(context, state.package!);
+                                    },
                                     icon: const Icon(Icons.print, size: 18),
                                     label: const Text('Print'),
                                     style: OutlinedButton.styleFrom(
