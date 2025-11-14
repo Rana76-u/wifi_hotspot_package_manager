@@ -52,44 +52,56 @@ class _LoginScreenState extends State<LoginScreen> {
         passwordController.text,
       );
 
-      // if success then show snackbar & save info.
-      if (result[0]['message'] == 'success' && mounted) {
+      if (result == 'Something went wrong. Please Try Again' && mounted) {
         CustomSnackBar.show(
           context: context,
-          message: 'Login Successful',
-          type: SnackBarType.success,
-          duration: const Duration(seconds: 3),
-        );
-
-        await OfflineStorage().storeUserInfo(
-          result,
-          phoneController.text,
-          passwordController.text,
-        );
-
-        if (mounted) {
-          context.read<PackageGeneratorBloc>().add(LoadPackageStatsEvent());
-          CustomRouter().goto(context, const CustomBottomNav(initialIndex: 0));
-        }
-      }
-      // if failed then show snackbar
-      else if (result[0]['message'] == 'failed' && mounted) {
-        CustomSnackBar.show(
-          context: context,
-          message: 'Phone Number/Password Is Incorrect',
+          message: 'Something went wrong. Please Try Again',
           type: SnackBarType.failure,
           duration: const Duration(seconds: 3),
         );
-      }
-      // if other error then show error
-      else {
-        if (mounted) {
+      } else {
+        // if success then show snackbar & save info.
+        if (result[0]['message'] == 'success' && mounted) {
           CustomSnackBar.show(
             context: context,
-            message: result[0]['message'],
+            message: 'Login Successful',
+            type: SnackBarType.success,
+            duration: const Duration(seconds: 3),
+          );
+
+          await OfflineStorage().storeUserInfo(
+            result,
+            phoneController.text,
+            passwordController.text,
+          );
+
+          if (mounted) {
+            context.read<PackageGeneratorBloc>().add(LoadPackageStatsEvent());
+            CustomRouter().goto(
+              context,
+              const CustomBottomNav(initialIndex: 0),
+            );
+          }
+        }
+        // if failed then show snackbar
+        else if (result[0]['message'] == 'failed' && mounted) {
+          CustomSnackBar.show(
+            context: context,
+            message: 'Phone Number/Password Is Incorrect',
             type: SnackBarType.failure,
             duration: const Duration(seconds: 3),
           );
+        }
+        // if other error then show error
+        else {
+          if (mounted) {
+            CustomSnackBar.show(
+              context: context,
+              message: result[0]['message'],
+              type: SnackBarType.failure,
+              duration: const Duration(seconds: 3),
+            );
+          }
         }
       }
     }

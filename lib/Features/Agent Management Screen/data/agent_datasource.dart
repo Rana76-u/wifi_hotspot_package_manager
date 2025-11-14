@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:wifi_hotspot_package_manager/Core/network/crud_pipeline.dart';
+import 'package:wifi_hotspot_package_manager/Shared/Entities/agent.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/package.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/sale_summary.dart';
 
@@ -60,5 +63,20 @@ class AgentDatasource {
     }
 
     return soldPackages;
+  }
+
+  Future<dynamic> addAgent(Agent agent) async {
+    final agentJson = jsonEncode({
+      'p_name': agent.name,
+      'p_phone': agent.phone,
+      'p_password': agent.password,
+    });
+
+    final response = await CrudPipeline().perform(
+      'add_agent',
+      agentJson,
+      'post',
+    );
+    return response;
   }
 }

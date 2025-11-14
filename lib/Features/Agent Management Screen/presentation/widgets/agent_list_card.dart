@@ -38,7 +38,7 @@ class AgentListCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          state.isLoadingAgents
+          state.isLoadingAgents || state.isDeletingAgent
               ? CustomLoadingIndicators().general()
               : state.isErrorAgents
               ? CustomErrorIndicators().messageWithRetryButton(

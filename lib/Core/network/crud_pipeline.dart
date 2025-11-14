@@ -26,13 +26,13 @@ class CrudPipeline {
         if (kDebugMode) {
           print('Error: ${response.statusCode} → ${response.body}');
         }
-        return response.body;
+        return response;
       }
     } catch (e) {
       if (kDebugMode) {
         print('Exception: $e');
       }
-      return 'Something went wrong';
+      return 'Something went wrong. Please Try Again';
     }
   }
 }

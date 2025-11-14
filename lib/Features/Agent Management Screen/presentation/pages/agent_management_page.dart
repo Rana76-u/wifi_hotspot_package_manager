@@ -29,6 +29,14 @@ class AgentManagementScreen extends StatelessWidget {
               type: SnackBarType.failure,
             );
           }
+
+          if (state.agentDeletingError.isNotEmpty) {
+            CustomSnackBar.show(
+              context: context,
+              message: 'Failed to delete agent. Please try again.',
+              type: SnackBarType.failure,
+            );
+          }
         },
         builder: (context, state) {
           return RefreshIndicator(

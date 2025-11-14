@@ -20,6 +20,11 @@ class AgentManagementState {
   final bool isLoadingSaleHistory;
   final bool isErrorSaleHistory;
 
+  final bool isAddingOrUpdatingAgent;
+  final String agentAddingOrUpdatingError;
+  final bool isDeletingAgent;
+  final String agentDeletingError;
+
   AgentManagementState({
     required this.agents,
     required this.agentCount,
@@ -35,6 +40,10 @@ class AgentManagementState {
     required this.soldPackages,
     required this.isLoadingSaleHistory,
     required this.isErrorSaleHistory,
+    required this.isAddingOrUpdatingAgent,
+    required this.agentAddingOrUpdatingError,
+    required this.isDeletingAgent,
+    required this.agentDeletingError,
   });
 
   AgentManagementState copyWith({
@@ -52,6 +61,10 @@ class AgentManagementState {
     List<Package>? soldPackages,
     bool? isLoadingSaleHistory,
     bool? isErrorSaleHistory,
+    bool? isAddingOrUpdatingAgent,
+    String? agentAddingOrUpdatingError,
+    bool? isDeletingAgent,
+    String? agentDeletingError,
   }) {
     return AgentManagementState(
       agents: agents ?? this.agents,
@@ -70,6 +83,12 @@ class AgentManagementState {
       soldPackages: soldPackages ?? this.soldPackages,
       isLoadingSaleHistory: isLoadingSaleHistory ?? this.isLoadingSaleHistory,
       isErrorSaleHistory: isErrorSaleHistory ?? this.isErrorSaleHistory,
+      isAddingOrUpdatingAgent:
+          isAddingOrUpdatingAgent ?? this.isAddingOrUpdatingAgent,
+      agentAddingOrUpdatingError:
+          agentAddingOrUpdatingError ?? this.agentAddingOrUpdatingError,
+      isDeletingAgent: isDeletingAgent ?? this.isDeletingAgent,
+      agentDeletingError: agentDeletingError ?? this.agentDeletingError,
     );
   }
 }

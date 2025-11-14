@@ -5,6 +5,7 @@ import 'package:wifi_hotspot_package_manager/Core/router/custom_router.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_event.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/pages/agent_detail_page.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/widgets/add_agent_bottomsheet.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/agent_performance.dart';
 
 class AgentListItem extends StatelessWidget {
@@ -58,18 +59,24 @@ class AgentListItem extends StatelessWidget {
             // Name and sale
             Expanded(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // name, top or not
+                  // name,
                   Row(
                     children: [
-                      Text(
-                        agent.name,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF111827),
+                      Expanded(
+                        child: Text(
+                          agent.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF111827),
+                          ),
                         ),
                       ),
+                      // Top
                       if (agent.rank == 1) ...[
                         const SizedBox(width: 8),
                         Container(
@@ -127,7 +134,15 @@ class AgentListItem extends StatelessWidget {
                   width: 30,
                   height: 30,
                   child: IconButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) =>
+                            AddOrEditAgentBottomSheet(agent: agent),
+                      );
+                    },
                     icon: const Icon(Icons.edit, size: 16),
                     style: IconButton.styleFrom(
                       side: const BorderSide(color: Color(0xFFE0E0E0)),
@@ -161,7 +176,15 @@ class AgentListItem extends StatelessWidget {
                                 child: const Text('Cancel'),
                               ),
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  context.read<AgentManagementBloc>().add(
+                                    DeleteAgentEvent(
+                                      agentId: agent.id,
+                                      context: context,
+                                    ),
+                                  );
+                                  Navigator.of(context).pop();
+                                },
                                 child: const Text(
                                   'Delete',
                                   style: TextStyle(color: Colors.red),

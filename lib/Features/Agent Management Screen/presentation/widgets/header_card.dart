@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:icons_plus/icons_plus.dart';
-import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_bloc.dart';
-import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_event.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_state.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/widgets/add_agent_bottomsheet.dart';
 
 class AgentManagementScreenHeaderCard extends StatelessWidget {
   final AgentManagementState state;
@@ -51,7 +49,12 @@ class AgentManagementScreenHeaderCard extends StatelessWidget {
           ),
           ElevatedButton.icon(
             onPressed: () {
-              context.read<AgentManagementBloc>().add(AddAgentEvent());
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (context) => AddOrEditAgentBottomSheet(),
+              );
             },
             icon: const Icon(Icons.add, size: 18),
             label: const Text('Add Agent'),
