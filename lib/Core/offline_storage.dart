@@ -2,14 +2,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class OfflineStorage {
   Future<void> storeUserInfo(
-    dynamic result,
+    String id,
+    String name,
+    String role,
     String phone,
     String password,
   ) async {
     final pref = await SharedPreferences.getInstance();
-    await pref.setString('u_id', result[0]['id']);
-    await pref.setString('u_name', result[0]['name']);
-    await pref.setString('u_role', result[0]['role']);
+    await pref.setString('u_id', id);
+    await pref.setString('u_name', name);
+    await pref.setString('u_role', role);
     await pref.setString('u_phone', phone);
     await pref.setString('u_password', password);
   }

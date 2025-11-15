@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:icons_plus/icons_plus.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/get_initials.dart';
@@ -9,25 +10,76 @@ import 'package:wifi_hotspot_package_manager/Shared/custom_snackbar.dart';
 import 'package:wifi_hotspot_package_manager/Shared/logo.dart';
 
 // Reusable Custom AppBar Widget
-class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   final String subtitle;
   final bool? enableBackButton;
   final Function? onBackButtonPressed;
+  final bool forceRefresh;
 
   const CustomAppBar({
     super.key,
     required this.subtitle,
     this.enableBackButton,
     this.onBackButtonPressed,
+    this.forceRefresh = false,
   });
 
   @override
   Size get preferredSize => const Size.fromHeight(70);
 
   @override
+  State<CustomAppBar> createState() => _CustomAppBarState();
+}
+
+class _CustomAppBarState extends State<CustomAppBar> {
+  static final StreamController<Map<String, dynamic>?> _userInfoController =
+      StreamController<Map<String, dynamic>?>.broadcast();
+
+  static Stream<Map<String, dynamic>?> _getUserInfoStream() {
+    // Get initial data
+    OfflineStorage().retrieveUserInfo().then((data) {
+      if (_userInfoController.hasListener) {
+        _userInfoController.add(data);
+      }
+    });
+    return _userInfoController.stream;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Refresh user info when forceRefresh changes
+    if (widget.forceRefresh) {
+      _refreshUserInfo();
+    }
+  }
+
+  @override
+  void didUpdateWidget(CustomAppBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Check if forceRefresh changed
+    if (widget.forceRefresh != oldWidget.forceRefresh) {
+      _refreshUserInfo();
+    }
+  }
+
+  Future<void> _refreshUserInfo() async {
+    final userInfo = await OfflineStorage().retrieveUserInfo();
+    if (_userInfoController.hasListener) {
+      _userInfoController.add(userInfo);
+    }
+  }
+
+  @override
+  void dispose() {
+    // Don't close the stream controller here since it's static and shared
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AppBar(
-      automaticallyImplyLeading: enableBackButton ?? false,
+      automaticallyImplyLeading: widget.enableBackButton ?? false,
       backgroundColor: Colors.white,
       elevation: 0,
       toolbarHeight: 70,
@@ -51,7 +103,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                subtitle,
+                widget.subtitle,
                 style: const TextStyle(
                   color: Colors.black,
                   fontSize: 15.5,
@@ -64,12 +116,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       // Profile & Popup
       actions: [
-        FutureBuilder(
-          future: OfflineStorage().retrieveUserInfo(),
+        StreamBuilder<Map<String, dynamic>?>(
+          stream: _getUserInfoStream(),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const CircularProgressIndicator();
-            } else if (snapshot.hasData) {
+            } else if (snapshot.hasData && snapshot.data != null) {
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: PopupMenuButton<String>(
@@ -82,7 +134,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                       // if the page is already not profile then only redirect
                       CustomRouter().goto(
                         context,
-                        const ProfileScreen(),
+                        ProfileScreen(adminInfo: snapshot.data!),
                         routeName: '/profile',
                       );
                     } else if (value == 'logout') {
@@ -156,7 +208,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                               ),
                               child: Text(
                                 (snapshot.data!['u_role']),
-                                style: TextStyle(
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w500,

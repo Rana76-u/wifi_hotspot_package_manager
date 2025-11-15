@@ -70,7 +70,9 @@ class _LoginScreenState extends State<LoginScreen> {
           );
 
           await OfflineStorage().storeUserInfo(
-            result,
+            result[0]['id'],
+            result[0]['name'],
+            result[0]['role'],
             phoneController.text,
             passwordController.text,
           );

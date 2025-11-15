@@ -236,7 +236,7 @@ class AgentManagementBloc
     );
     try {
       final result = await ApiClient(client: http.Client()).request<dynamic>(
-        endpoint: 'update_agent_details',
+        endpoint: 'update_user_details',
         method: HttpMethod.post,
         body: event.agent.toJson(),
       );
