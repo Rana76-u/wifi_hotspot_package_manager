@@ -17,6 +17,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           agentPerformance: [],
           isLoading: false,
           isError: false,
+          isLoadingSaleData: false,
         ),
       ) {
     on<LoadDashboardInitialData>(_loadDashboardInitialData);
@@ -43,7 +44,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   ) async {
     emit(
       state.copyWith(
-        isLoading: true,
+        isLoadingSaleData: true,
         isError: false,
         selectedPeriod: event.period,
       ),
@@ -56,7 +57,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       if (event.period == 'Today') {
         emit(
           state.copyWith(
-            isLoading: false,
+            isLoadingSaleData: false,
             todaySaleCount: saleSummary.saleCount,
             todaySaleTotalAmount: saleSummary.saleTotalAmount,
           ),
@@ -64,7 +65,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       } else if (event.period == 'This Week') {
         emit(
           state.copyWith(
-            isLoading: false,
+            isLoadingSaleData: false,
             thisWeekSaleCount: saleSummary.saleCount,
             thisWeekSaleTotalAmount: saleSummary.saleTotalAmount,
           ),
@@ -72,14 +73,14 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       } else {
         emit(
           state.copyWith(
-            isLoading: false,
+            isLoadingSaleData: false,
             thisMonthSaleCount: saleSummary.saleCount,
             thisMonthSaleTotalAmount: saleSummary.saleTotalAmount,
           ),
         );
       }
     } catch (e) {
-      emit(state.copyWith(isLoading: false, isError: true));
+      emit(state.copyWith(isLoadingSaleData: false, isError: true));
     }
   }
 

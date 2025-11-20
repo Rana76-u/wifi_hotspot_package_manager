@@ -13,6 +13,9 @@ class DashboardSalesDataProvider implements SalesDataProvider {
   DashboardSalesDataProvider({required this.state, required this.context});
 
   @override
+  bool isLoadingSaleData() => state.isLoadingSaleData;
+
+  @override
   num getTodaySaleCount() => state.todaySaleCount;
 
   @override

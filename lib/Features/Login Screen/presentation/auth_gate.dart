@@ -44,7 +44,7 @@ class _AuthGateState extends State<AuthGate> {
         );
       } else if (isLoggedIn) {
         context.read<PackageGeneratorBloc>().add(LoadPackageStatsEvent());
-        return const CustomBottomNav(initialIndex: 3);
+        return const CustomBottomNav(initialIndex: 0);
       } else {
         return LoginScreen();
       }

@@ -26,7 +26,8 @@ class PackageManagementDataSource {
           validity: response[i]['validity'],
           loginLink: response[i]['login_link'],
           price: response[i]['price'],
-          soldBy: tab == 'Sold' ? response[i]['sold_by'] : null,
+          soldById: tab == 'Sold' ? response[i]['sold_by'] : null,
+          soldByName: tab == 'Sold' ? response[i]['sold_by_name'] : null,
           soldAt: tab == 'Sold' ? response[i]['sold_at'] : null,
         ),
       );

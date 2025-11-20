@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/get_initials.dart';
 import 'package:wifi_hotspot_package_manager/Core/router/custom_router.dart';
-import 'package:wifi_hotspot_package_manager/Shared/Entities/agent_performance.dart';
 
 class AgentHeader extends StatelessWidget {
-  final AgentPerformance agent;
-  const AgentHeader({super.key, required this.agent});
+  final String agentName;
+  const AgentHeader({super.key, required this.agentName});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +29,7 @@ class AgentHeader extends StatelessWidget {
           ),
           child: Center(
             child: Text(
-              GetInitials().getUsernameInitials(agent.name),
+              GetInitials().getUsernameInitials(agentName),
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -45,10 +44,7 @@ class AgentHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // name
-            Text(agent.name, style: const TextStyle(fontSize: 15)),
-            const SizedBox(height: 4),
-            // phone
-            Text("Phone Number", style: const TextStyle(fontSize: 12)),
+            Text(agentName, style: const TextStyle(fontSize: 15)),
           ],
         ),
         const Spacer(),

@@ -12,6 +12,9 @@ class AgentSaleDataProvider implements SalesDataProvider {
   AgentSaleDataProvider({required this.state, required this.context});
 
   @override
+  bool isLoadingSaleData() => state.isLoadingSaleData;
+
+  @override
   String getSelectedPeriod() => state.selectedSalesOverviewPeriod;
 
   @override

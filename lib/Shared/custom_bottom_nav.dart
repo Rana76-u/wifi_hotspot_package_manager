@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:icons_plus/icons_plus.dart';
 import 'package:wifi_hotspot_package_manager/Core/offline_storage.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_event.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/pages/agent_detail_page.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/pages/agent_management_page.dart';
 import 'package:wifi_hotspot_package_manager/Features/Dashboard/presentation/pages/admin_dashboard.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/screens/package_stats_screen.dart';
@@ -19,7 +23,9 @@ class _MainLayoutState extends State<CustomBottomNav>
   late int _selectedIndex;
   late PageController _pageController;
 
-  String _userType = '';
+  String agentName = '';
+  String agentId = '';
+  String role = '';
 
   @override
   void initState() {
@@ -30,9 +36,11 @@ class _MainLayoutState extends State<CustomBottomNav>
   }
 
   void _getUser() {
-    OfflineStorage().getUserType().then((value) {
+    OfflineStorage().retrieveUserInfo().then((value) {
       setState(() {
-        _userType = value;
+        agentId = value['u_id'];
+        agentName = value['u_name'];
+        role = value['u_role'];
       });
     });
   }
@@ -71,24 +79,35 @@ class _MainLayoutState extends State<CustomBottomNav>
             _selectedIndex = index;
           });
         },
-        itemCount: 4,
+        itemCount: role == 'agent' ? 2 : 4,
         itemBuilder: (context, index) {
-          switch (index) {
-            case 0:
-              return PackageStatsScreen();
-            case 1:
-              return _userType == 'admin'
-                  ? AdminDashboard()
-                  : const Scaffold(body: Center(child: Text('Page 2')));
-            case 2:
-              return _userType == 'admin'
-                  ? PackageManagementScreen()
-                  : const Scaffold(body: Center(child: Text('Page 3')));
-            case 3:
-            default:
-              return _userType == 'admin'
-                  ? AgentManagementScreen()
-                  : const Scaffold(body: Center(child: Text('Page 4')));
+          if (role == 'agent') {
+            switch (index) {
+              case 0:
+                return PackageStatsScreen();
+              case 1:
+              default:
+                context.read<AgentManagementBloc>().add(
+                  LoadAgentDetailsInitialEvent(agentId: agentId),
+                );
+                return AgentDetailPage(
+                  agentId: agentId,
+                  agentName: agentName,
+                  isCurrentUser: true,
+                );
+            }
+          } else {
+            switch (index) {
+              case 0:
+                return PackageStatsScreen();
+              case 1:
+                return AdminDashboard();
+              case 2:
+                return PackageManagementScreen();
+              case 3:
+              default:
+                return AgentManagementScreen();
+            }
           }
         },
       ),
@@ -113,18 +132,22 @@ class _MainLayoutState extends State<CustomBottomNav>
                   : Icon(Icons.space_dashboard_outlined),
               label: 'Dashboard',
             ),
-            BottomNavigationBarItem(
-              icon: _selectedIndex == 2
-                  ? Icon(EvaIcons.cube)
-                  : Icon(EvaIcons.cube_outline),
-              label: 'Packages',
-            ),
-            BottomNavigationBarItem(
-              icon: _selectedIndex == 3
-                  ? Icon(EvaIcons.people)
-                  : Icon(EvaIcons.people_outline),
-              label: 'Agents',
-            ),
+            if (role != 'agent') ...[
+              BottomNavigationBarItem(
+                icon: _selectedIndex == 2
+                    ? Icon(EvaIcons.cube)
+                    : Icon(EvaIcons.cube_outline),
+                label: 'Packages',
+              ),
+            ],
+            if (role != 'agent') ...[
+              BottomNavigationBarItem(
+                icon: _selectedIndex == 3
+                    ? Icon(EvaIcons.people)
+                    : Icon(EvaIcons.people_outline),
+                label: 'Agents',
+              ),
+            ],
           ],
           currentIndex: _selectedIndex,
           selectedItemColor: Colors.black,

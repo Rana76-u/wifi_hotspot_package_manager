@@ -17,6 +17,12 @@ class FetchPackagesEvent extends PackageManagementEvent {
   });
 }
 
+class LoadMorePackagesEvent extends PackageManagementEvent {
+  final String tab;
+
+  LoadMorePackagesEvent({required this.tab});
+}
+
 class ToggleTabEvent extends PackageManagementEvent {
   final String tab;
 

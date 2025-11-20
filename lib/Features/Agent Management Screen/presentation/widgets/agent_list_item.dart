@@ -22,7 +22,11 @@ class AgentListItem extends StatelessWidget {
         );
         CustomRouter().goto(
           context,
-          AgentDetailPage(agent: agent),
+          AgentDetailPage(
+            agentId: agent.id,
+            agentName: agent.name,
+            isCurrentUser: false,
+          ),
           routeName: 'agent_detail_page',
         );
       },

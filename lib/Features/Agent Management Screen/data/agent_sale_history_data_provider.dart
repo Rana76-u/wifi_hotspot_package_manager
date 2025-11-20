@@ -13,7 +13,10 @@ class AgentSaleHistoryDataProvider implements SaleHistoryDataProvider {
   AgentSaleHistoryDataProvider({required this.state, required this.context});
 
   @override
-  bool isLoading() => state.isLoadingSaleHistory;
+  bool isLoadingSaleData() => state.isLoadingSaleData;
+
+  @override
+  bool isLoadingMore() => state.isLoadingMore;
 
   @override
   String getSelectedPeriod() => state.selectedSalesHistoryPeriod;
@@ -27,7 +30,7 @@ class AgentSaleHistoryDataProvider implements SaleHistoryDataProvider {
   @override
   Future<void> onPeriodChanged(String period) async {
     context.read<AgentManagementBloc>().add(
-      LoadSaleHistoryEvent(period: period),
+      OnChangePeriodEvent(period: period),
     );
   }
 }

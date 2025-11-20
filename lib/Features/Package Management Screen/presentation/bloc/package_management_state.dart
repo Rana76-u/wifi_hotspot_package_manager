@@ -15,6 +15,8 @@ class PackageManagementState {
   final String packageDeletingError;
   final int limit;
   final int offset;
+  final bool isLoadingMore;
+  final bool hasReachedMax;
 
   PackageManagementState({
     required this.availablePackageCount,
@@ -31,6 +33,8 @@ class PackageManagementState {
     required this.packageDeletingError,
     required this.limit,
     required this.offset,
+    required this.isLoadingMore,
+    required this.hasReachedMax,
   });
 
   PackageManagementState copyWith({
@@ -48,6 +52,8 @@ class PackageManagementState {
     String? packageDeletingError,
     int? limit,
     int? offset,
+    bool? isLoadingMore,
+    bool? hasReachedMax,
   }) {
     return PackageManagementState(
       availablePackageCount:
@@ -69,6 +75,8 @@ class PackageManagementState {
       packageDeletingError: packageDeletingError ?? this.packageDeletingError,
       limit: limit ?? this.limit,
       offset: offset ?? this.offset,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
     );
   }
 }

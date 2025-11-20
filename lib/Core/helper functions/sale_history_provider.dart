@@ -1,7 +1,8 @@
 import 'package:wifi_hotspot_package_manager/Shared/Entities/package.dart';
 
 abstract class SaleHistoryDataProvider {
-  bool isLoading();
+  bool isLoadingSaleData();
+  bool isLoadingMore();
   String getSelectedPeriod();
   int packageCount();
   List<Package> getSoldPackages();

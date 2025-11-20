@@ -1,4 +1,5 @@
 abstract class SalesDataProvider {
+  bool isLoadingSaleData();
   num getTodaySaleCount();
   num getThisWeekSaleCount();
   num getThisMonthSaleCount();

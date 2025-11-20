@@ -6,7 +6,8 @@ class Package {
   final int validity;
   final String loginLink;
   final double price;
-  final String? soldBy;
+  final String? soldById;
+  final String? soldByName;
   final String? soldAt;
 
   Package({
@@ -17,7 +18,8 @@ class Package {
     required this.validity,
     required this.loginLink,
     required this.price,
-    this.soldBy,
+    this.soldById,
+    this.soldByName,
     this.soldAt,
   });
 }

@@ -145,12 +145,14 @@ class _CustomAppBarState extends State<CustomAppBar> {
                           const LoginScreen(),
                           routeName: '/login',
                         );
-                        CustomSnackBar.show(
-                          context: context,
-                          message: 'Logout Successful',
-                          type: SnackBarType.success,
-                          duration: const Duration(seconds: 3),
-                        );
+                        if (context.mounted) {
+                          CustomSnackBar.show(
+                            context: context,
+                            message: 'Logout Successful',
+                            type: SnackBarType.success,
+                            duration: const Duration(seconds: 3),
+                          );
+                        }
                       }
                     }
                   },
@@ -160,7 +162,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                     backgroundColor: const Color(0xFF2196F3),
                     child: Text(
                       GetInitials().getUsernameInitials(
-                        (snapshot.data!['u_name']),
+                        (snapshot.data!['u_name'] ?? 'Unknown'),
                       ),
                       style: const TextStyle(
                         color: Colors.white,
@@ -179,7 +181,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                           children: [
                             // username
                             Text(
-                              (snapshot.data!['u_name']),
+                              (snapshot.data!['u_name'] ?? 'Unknown'),
                               style: const TextStyle(
                                 color: Colors.black87,
                                 fontSize: 14,
@@ -189,7 +191,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                             const SizedBox(height: 2),
                             // phone number
                             Text(
-                              (snapshot.data!['u_phone']),
+                              (snapshot.data!['u_phone'] ?? 'Unknown'),
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -207,7 +209,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                (snapshot.data!['u_role']),
+                                (snapshot.data!['u_role'] ?? 'Unknown'),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 11,
@@ -257,7 +259,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                 ),
               );
             } else {
-              return const Center(child: Text('Error Loading Data'));
+              return const SizedBox.shrink();
             }
           },
         ),

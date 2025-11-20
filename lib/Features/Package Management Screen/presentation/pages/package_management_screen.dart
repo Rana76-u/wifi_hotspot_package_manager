@@ -22,6 +22,39 @@ class PackageManagementScreen extends StatefulWidget {
 }
 
 class _PackageManagementScreenState extends State<PackageManagementScreen> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_isBottom) {
+      final currentTab = context
+          .read<PackageManagementBloc>()
+          .state
+          .selectedTab;
+      context.read<PackageManagementBloc>().add(
+        LoadMorePackagesEvent(tab: currentTab),
+      );
+    }
+  }
+
+  bool get _isBottom {
+    if (!_scrollController.hasClients) return false;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final currentScroll = _scrollController.offset;
+    return currentScroll >= (maxScroll * 0.9); // Trigger at 90% scroll
+  }
+
   Future<void> _onRefresh() async {
     context.read<PackageManagementBloc>().add(
       LoadPackageManagementInitialData(),
@@ -69,6 +102,7 @@ class _PackageManagementScreenState extends State<PackageManagementScreen> {
               : RefreshIndicator(
                   onRefresh: _onRefresh,
                   child: SingleChildScrollView(
+                    controller: _scrollController,
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       children: [
@@ -115,40 +149,65 @@ class _PackageManagementScreenState extends State<PackageManagementScreen> {
                         if (state.selectedTab == 'Available') ...[
                           state.isLoadingAvailablePackages
                               ? CustomLoadingIndicators().general()
-                              : ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: state.availablePackages.length,
-                                  itemBuilder: (context, index) {
-                                    return AvailablePackageCard(
-                                      package: state.availablePackages[index],
-                                    );
-                                  },
+                              : Column(
+                                  children: [
+                                    ListView.builder(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      itemCount: state.availablePackages.length,
+                                      itemBuilder: (context, index) {
+                                        return AvailablePackageCard(
+                                          package:
+                                              state.availablePackages[index],
+                                        );
+                                      },
+                                    ),
+                                    if (state.isLoadingMore)
+                                      const Center(
+                                        child: Padding(
+                                          padding: EdgeInsets.all(16.0),
+                                          child: CircularProgressIndicator(),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                         ] else ...[
                           state.isLoadingSoldPackages
                               ? CustomLoadingIndicators().general()
-                              : ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: state.soldPackages.length,
-                                  itemBuilder: (context, index) {
-                                    return SoldPackageCard(
-                                      package: state.soldPackages[index],
-                                      onRestore: () {
-                                        context
-                                            .read<PackageManagementBloc>()
-                                            .add(
-                                              RestorePackageEvent(
-                                                context: context,
-                                                id: state
-                                                    .soldPackages[index]
-                                                    .id!,
-                                              ),
-                                            );
+                              : Column(
+                                  children: [
+                                    ListView.builder(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      itemCount: state.soldPackages.length,
+                                      itemBuilder: (context, index) {
+                                        return SoldPackageCard(
+                                          package: state.soldPackages[index],
+                                          onRestore: () {
+                                            context
+                                                .read<PackageManagementBloc>()
+                                                .add(
+                                                  RestorePackageEvent(
+                                                    context: context,
+                                                    id: state
+                                                        .soldPackages[index]
+                                                        .id!,
+                                                  ),
+                                                );
+                                          },
+                                        );
                                       },
-                                    );
-                                  },
+                                    ),
+                                    if (state.isLoadingMore)
+                                      const Center(
+                                        child: Padding(
+                                          padding: EdgeInsets.all(16.0),
+                                          child: CircularProgressIndicator(),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                         ],
                       ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/copy_func.dart';
+import 'package:wifi_hotspot_package_manager/Core/helper%20functions/datetime_formatter.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/stats_card_color_getter.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/package.dart';
 
@@ -91,14 +92,14 @@ class SoldPackageCard extends StatelessWidget {
               const Icon(Icons.access_time, size: 16, color: Colors.black54),
               const SizedBox(width: 6),
               Text(
-                'Sold At: ${package.soldAt}',
+                'Sold At: ${DatetimeFormatter().format(package.soldAt!)}',
                 style: const TextStyle(fontSize: 13),
               ),
             ],
           ),
           const SizedBox(height: 6),
           // Sold By
-          package.soldBy != null
+          package.soldByName != null
               ? Row(
                   children: [
                     const Icon(
@@ -108,7 +109,7 @@ class SoldPackageCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'Sold by: ${package.soldBy}',
+                      'Sold by: ${package.soldByName}',
                       style: const TextStyle(fontSize: 13),
                     ),
                   ],

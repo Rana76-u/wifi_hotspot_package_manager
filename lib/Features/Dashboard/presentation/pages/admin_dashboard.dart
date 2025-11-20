@@ -39,12 +39,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
           context: context,
         );
 
-        if (state.isLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (state.isError) {
-          return const Center(child: Text('Error loading data'));
-        }
         return Scaffold(
           backgroundColor: Colors.white,
           appBar: CustomAppBar(subtitle: 'Admin Dashboard'),
@@ -52,38 +46,42 @@ class _AdminDashboardState extends State<AdminDashboard> {
             onRefresh: () async {
               context.read<DashboardBloc>().add(LoadDashboardInitialData());
             },
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  // Total Packages Sold Card - Today
-                  TotalCard(
-                    title: 'Today\'s Total Packages Sold',
-                    count: state.todaySaleCount.toString(),
-                    icon: Icons.inventory_2_outlined,
-                    backgroundColor: const Color(0xFFE8F0FE),
+            child: state.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : state.isError
+                ? const Center(child: Text('Error loading data'))
+                : SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        // Total Packages Sold Card - Today
+                        TotalCard(
+                          title: 'Today\'s Total Packages Sold',
+                          count: state.todaySaleCount.toString(),
+                          icon: Icons.inventory_2_outlined,
+                          backgroundColor: const Color(0xFFE8F0FE),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // Total Sales Card
+                        TotalCard(
+                          title: 'Today\'s Total Sales Amount',
+                          count: '${state.todaySaleTotalAmount} SAR',
+                          icon: Icons.attach_money,
+                          backgroundColor: const Color(0xFFE8F5E9),
+                        ),
+                        const SizedBox(height: 24),
+
+                        // Sales Overview Card
+                        SalesOverviewCard(dataProvider: salesDataProvider),
+                        const SizedBox(height: 24),
+
+                        // Agent Performance Card
+                        AgentPerformanceCard(state: state),
+                      ],
+                    ),
                   ),
-
-                  const SizedBox(height: 16),
-
-                  // Total Sales Card
-                  TotalCard(
-                    title: 'Today\'s Total Sales Amount',
-                    count: '${state.todaySaleTotalAmount} SAR',
-                    icon: Icons.attach_money,
-                    backgroundColor: const Color(0xFFE8F5E9),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Sales Overview Card
-                  SalesOverviewCard(dataProvider: salesDataProvider),
-                  const SizedBox(height: 24),
-
-                  // Agent Performance Card
-                  AgentPerformanceCard(state: state),
-                ],
-              ),
-            ),
           ),
         );
       },

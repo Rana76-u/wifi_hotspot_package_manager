@@ -11,6 +11,7 @@ class DashboardState {
   final List<AgentPerformance> agentPerformance;
   final bool isLoading;
   final bool isError;
+  final bool isLoadingSaleData;
 
   DashboardState({
     required this.todaySaleCount,
@@ -23,6 +24,7 @@ class DashboardState {
     required this.agentPerformance,
     required this.isLoading,
     required this.isError,
+    required this.isLoadingSaleData,
   });
 
   DashboardState copyWith({
@@ -36,6 +38,7 @@ class DashboardState {
     List<AgentPerformance>? agentPerformance,
     bool? isLoading,
     bool? isError,
+    bool? isLoadingSaleData,
   }) {
     return DashboardState(
       todaySaleCount: todaySaleCount ?? this.todaySaleCount,
@@ -50,6 +53,7 @@ class DashboardState {
       agentPerformance: agentPerformance ?? this.agentPerformance,
       isLoading: isLoading ?? this.isLoading,
       isError: isError ?? this.isError,
+      isLoadingSaleData: isLoadingSaleData ?? this.isLoadingSaleData,
     );
   }
 }

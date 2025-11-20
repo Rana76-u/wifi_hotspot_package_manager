@@ -32,6 +32,11 @@ class AgentManagementBloc
           agentAddingOrUpdatingError: '',
           isDeletingAgent: false,
           agentDeletingError: '',
+          // TODO: Change limit here
+          limit: 2,
+          offset: 0,
+          isLoadingMore: false,
+          hasReachedMax: false,
         ),
       ) {
     on<LoadAgentsEvent>(_loadAgents);
@@ -42,6 +47,21 @@ class AgentManagementBloc
     on<AddAgentEvent>(_addAgent);
     on<UpdateAgentEvent>(_updateAgent);
     on<DeleteAgentEvent>(_deleteAgent);
+    on<OnChangePeriodEvent>(_onChangePeriod);
+  }
+
+  Future<void> _onChangePeriod(OnChangePeriodEvent event, emit) async {
+    emit(
+      state.copyWith(
+        selectedSalesHistoryPeriod: event.period,
+        hasReachedMax: false,
+        soldPackages: [],
+      ),
+    );
+    await _loadSaleHistory(
+      LoadSaleHistoryEvent(period: event.period, limit: state.limit, offset: 0),
+      emit,
+    );
   }
 
   Future<void> _loadAgents(LoadAgentsEvent event, emit) async {
@@ -70,9 +90,20 @@ class AgentManagementBloc
     LoadAgentDetailsInitialEvent event,
     emit,
   ) async {
-    emit(state.copyWith(selectedAgentId: event.agentId));
+    emit(
+      state.copyWith(
+        selectedAgentId: event.agentId,
+        soldPackages: [],
+        hasReachedMax: false,
+        isLoadingMore: false,
+      ),
+    );
     await _loadSaleData(LoadSaleDataEvent(period: 'Today'), emit);
-    await _loadSaleHistory(LoadSaleHistoryEvent(period: 'Today'), emit);
+    // TODO: Change limit here
+    await _loadSaleHistory(
+      LoadSaleHistoryEvent(period: 'Today', limit: 2, offset: 0),
+      emit,
+    );
   }
 
   Future<void> _loadSaleData(LoadSaleDataEvent event, emit) async {
@@ -103,29 +134,34 @@ class AgentManagementBloc
   }
 
   Future<void> _loadSaleHistory(LoadSaleHistoryEvent event, emit) async {
+    // Don't load if already loading or reached max
+    if (state.isLoadingMore || state.hasReachedMax) return;
     emit(
       state.copyWith(
-        isLoadingSaleHistory: true,
+        isLoadingMore: true,
         isErrorSaleHistory: false,
-        selectedSalesHistoryPeriod: event.period,
-        saleCount: 0,
-        saleTotalAmount: 0,
+        limit: event.limit,
+        offset: event.offset,
       ),
     );
     try {
       final soldPackages = await AgentDatasource().fetchSoldPackages(
         event.period,
         state.selectedAgentId,
-        20,
-        0,
+        state.limit,
+        state.offset,
       );
+      // If we got less packages than limit, we've reached the end
+      final hasReachedMax = soldPackages.length < state.limit;
       emit(
-        state.copyWith(soldPackages: soldPackages, isLoadingSaleHistory: false),
+        state.copyWith(
+          soldPackages: [...state.soldPackages, ...soldPackages],
+          isLoadingMore: false,
+          hasReachedMax: hasReachedMax,
+        ),
       );
     } catch (e) {
-      emit(
-        state.copyWith(isLoadingSaleHistory: false, isErrorSaleHistory: true),
-      );
+      emit(state.copyWith(isLoadingMore: false, isErrorSaleHistory: true));
     }
   }
 

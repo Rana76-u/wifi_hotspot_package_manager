@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/sales_data_provider.dart';
+import 'package:wifi_hotspot_package_manager/Shared/Loading%20Indicators/custom_loading_indicators.dart';
 import 'period_button.dart';
 
 class SalesOverviewCard extends StatelessWidget {
@@ -75,39 +76,54 @@ class SalesOverviewCard extends StatelessWidget {
           const SizedBox(height: 24),
 
           // Stats
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Packages Sold',
-                style: TextStyle(color: Colors.grey[600], fontSize: 14),
-              ),
-              Text(
-                _getSoldPackageCountToShow(),
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+          dataProvider.isLoadingSaleData()
+              ? Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8.0),
+                  child: CustomLoadingIndicators().general(),
+                )
+              : Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Packages Sold',
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 14,
+                          ),
+                        ),
+                        Text(
+                          _getSoldPackageCountToShow(),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Revenue',
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 14,
+                          ),
+                        ),
+                        Text(
+                          _getRevenueToShow(),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Revenue',
-                style: TextStyle(color: Colors.grey[600], fontSize: 14),
-              ),
-              Text(
-                _getRevenueToShow(),
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );

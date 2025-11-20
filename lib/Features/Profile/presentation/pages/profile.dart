@@ -384,19 +384,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
         height: 48,
         child: ElevatedButton(
           onPressed: () async {
-            await OfflineStorage().removeUserInfo();
             if (context.mounted) {
+              // Navigate first, THEN show snackbar
+              // This prevents the AppBar from trying to refresh after logout
               CustomRouter().goto(
                 context,
                 const LoginScreen(),
                 routeName: '/login',
               );
-              CustomSnackBar.show(
-                context: context,
-                message: 'Logout Successful',
-                type: SnackBarType.success,
-                duration: const Duration(seconds: 3),
-              );
+              await OfflineStorage().removeUserInfo();
+              if (context.mounted) {
+                CustomSnackBar.show(
+                  context: context,
+                  message: 'Logout Successful',
+                  type: SnackBarType.success,
+                  duration: const Duration(seconds: 3),
+                );
+              }
             }
           },
           style: ElevatedButton.styleFrom(

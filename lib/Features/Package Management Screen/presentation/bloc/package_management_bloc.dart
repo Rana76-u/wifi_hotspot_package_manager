@@ -23,8 +23,11 @@ class PackageManagementBloc
           isAddingOrUpdatingPackage: false,
           packageAddingOrUpdatingError: '',
           packageDeletingError: '',
-          limit: 20,
+          //TODO: Change the limit here
+          limit: 5,
           offset: 0,
+          isLoadingMore: false,
+          hasReachedMax: false,
         ),
       ) {
     on<LoadPackageManagementInitialData>(_loadPackageManagementInitialData);
@@ -34,6 +37,7 @@ class PackageManagementBloc
     on<UpdatePackageEvent>(_updatePackage);
     on<DeletePackageEvent>(_deletePackage);
     on<RestorePackageEvent>(_restorePackage);
+    on<LoadMorePackagesEvent>(_loadMorePackages);
   }
 
   Future<void> _loadPackageManagementInitialData(
@@ -41,11 +45,59 @@ class PackageManagementBloc
     Emitter<PackageManagementState> emit,
   ) async {
     await _fetchPackageCounts(event, emit);
+    // TODO: Change the limit here
     await _fetchPackages(
-      FetchPackagesEvent(tab: 'Available', limit: 20, offset: 0),
+      FetchPackagesEvent(tab: 'Available', limit: 5, offset: 0),
       emit,
     );
-    emit(state.copyWith(selectedTab: 'Available', limit: 20, offset: 0));
+    emit(state.copyWith(selectedTab: 'Available', limit: 5, offset: 0));
+  }
+
+  Future<void> _loadMorePackages(
+    LoadMorePackagesEvent event,
+    Emitter<PackageManagementState> emit,
+  ) async {
+    // Don't load if already loading or reached max
+    if (state.isLoadingMore || state.hasReachedMax) return;
+
+    emit(state.copyWith(isLoadingMore: true));
+
+    //TODO: remove this delay
+    await Future.delayed(const Duration(seconds: 3));
+
+    try {
+      final newOffset = state.offset + state.limit;
+      final packages = await PackageManagementDataSource().fetchPackages(
+        event.tab,
+        state.limit,
+        newOffset,
+      );
+
+      // If we got less packages than limit, we've reached the end
+      final hasReachedMax = packages.length < state.limit;
+
+      if (event.tab == 'Available') {
+        emit(
+          state.copyWith(
+            isLoadingMore: false,
+            availablePackages: [...state.availablePackages, ...packages],
+            offset: newOffset,
+            hasReachedMax: hasReachedMax,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            isLoadingMore: false,
+            soldPackages: [...state.soldPackages, ...packages],
+            offset: newOffset,
+            hasReachedMax: hasReachedMax,
+          ),
+        );
+      }
+    } catch (e) {
+      emit(state.copyWith(isLoadingMore: false));
+    }
   }
 
   Future<void> _fetchPackageCounts(
@@ -111,9 +163,17 @@ class PackageManagementBloc
     ToggleTabEvent event,
     Emitter<PackageManagementState> emit,
   ) async {
-    emit(state.copyWith(selectedTab: event.tab, limit: 20, offset: 0));
+    emit(
+      state.copyWith(
+        selectedTab: event.tab,
+        limit: 20,
+        offset: 0,
+        isLoadingMore: false,
+        hasReachedMax: false,
+      ),
+    );
     await _fetchPackages(
-      FetchPackagesEvent(tab: event.tab, limit: 20, offset: 0),
+      FetchPackagesEvent(tab: event.tab, limit: state.limit, offset: 0),
       emit,
     );
   }

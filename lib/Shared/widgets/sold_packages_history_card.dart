@@ -58,9 +58,7 @@ class SoldPackagesHistoryCard extends StatelessWidget {
           const SizedBox(height: 24),
 
           // Packages
-          dataProvider.isLoading()
-              ? CustomLoadingIndicators().general()
-              : (dataProvider.packageCount() == 0)
+          (dataProvider.packageCount() == 0 && !dataProvider.isLoadingMore())
               ? const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8.0),
                   child: Text(
@@ -68,23 +66,34 @@ class SoldPackagesHistoryCard extends StatelessWidget {
                     style: TextStyle(color: Colors.black54, fontSize: 13),
                   ),
                 )
-              : ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: dataProvider.packageCount(),
-                  itemBuilder: (context, index) {
-                    return SoldPackageCard(
-                      package: dataProvider.getSoldPackages()[index],
-                      onRestore: () {
-                        context.read<PackageManagementBloc>().add(
-                          RestorePackageEvent(
-                            context: context,
-                            id: dataProvider.getSoldPackages()[index].id!,
-                          ),
+              : Column(
+                  children: [
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: dataProvider.packageCount(),
+                      itemBuilder: (context, index) {
+                        return SoldPackageCard(
+                          package: dataProvider.getSoldPackages()[index],
+                          onRestore: () {
+                            context.read<PackageManagementBloc>().add(
+                              RestorePackageEvent(
+                                context: context,
+                                id: dataProvider.getSoldPackages()[index].id!,
+                              ),
+                            );
+                          },
                         );
                       },
-                    );
-                  },
+                    ),
+                    const SizedBox(height: 8),
+                    dataProvider.isLoadingMore()
+                        ? Padding(
+                            padding: EdgeInsets.symmetric(vertical: 8.0),
+                            child: CustomLoadingIndicators().general(),
+                          )
+                        : const SizedBox.shrink(),
+                  ],
                 ),
         ],
       ),

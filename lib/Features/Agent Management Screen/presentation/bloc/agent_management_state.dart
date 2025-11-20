@@ -25,6 +25,11 @@ class AgentManagementState {
   final bool isDeletingAgent;
   final String agentDeletingError;
 
+  final int limit;
+  final int offset;
+  final bool isLoadingMore;
+  final bool hasReachedMax;
+
   AgentManagementState({
     required this.agents,
     required this.agentCount,
@@ -44,6 +49,10 @@ class AgentManagementState {
     required this.agentAddingOrUpdatingError,
     required this.isDeletingAgent,
     required this.agentDeletingError,
+    required this.limit,
+    required this.offset,
+    required this.isLoadingMore,
+    required this.hasReachedMax,
   });
 
   AgentManagementState copyWith({
@@ -65,6 +74,10 @@ class AgentManagementState {
     String? agentAddingOrUpdatingError,
     bool? isDeletingAgent,
     String? agentDeletingError,
+    int? limit,
+    int? offset,
+    bool? isLoadingMore,
+    bool? hasReachedMax,
   }) {
     return AgentManagementState(
       agents: agents ?? this.agents,
@@ -89,6 +102,10 @@ class AgentManagementState {
           agentAddingOrUpdatingError ?? this.agentAddingOrUpdatingError,
       isDeletingAgent: isDeletingAgent ?? this.isDeletingAgent,
       agentDeletingError: agentDeletingError ?? this.agentDeletingError,
+      limit: limit ?? this.limit,
+      offset: offset ?? this.offset,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
     );
   }
 }

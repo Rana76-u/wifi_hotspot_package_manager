@@ -33,11 +33,22 @@ class LoadSaleDataEvent extends AgentManagementEvent {
 
 class LoadSaleHistoryEvent extends AgentManagementEvent {
   final String period;
-  LoadSaleHistoryEvent({required this.period});
+  final int limit;
+  final int offset;
+  LoadSaleHistoryEvent({
+    required this.period,
+    required this.limit,
+    required this.offset,
+  });
 }
 
 class RestorePackageEvent extends AgentManagementEvent {
   final String id;
   final BuildContext context;
   RestorePackageEvent({required this.id, required this.context});
+}
+
+class OnChangePeriodEvent extends AgentManagementEvent {
+  final String period;
+  OnChangePeriodEvent({required this.period});
 }
