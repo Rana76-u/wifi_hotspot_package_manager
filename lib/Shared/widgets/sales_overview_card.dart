@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/sales_data_provider.dart';
-import 'package:wifi_hotspot_package_manager/Shared/Loading%20Indicators/custom_loading_indicators.dart';
+import 'package:wifi_hotspot_package_manager/Shared/widgets/stats_shimmer.dart';
 import 'period_button.dart';
 
 class SalesOverviewCard extends StatelessWidget {
@@ -77,10 +77,7 @@ class SalesOverviewCard extends StatelessWidget {
 
           // Stats
           dataProvider.isLoadingSaleData()
-              ? Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8.0),
-                  child: CustomLoadingIndicators().general(),
-                )
+              ? StatsLoadingShimmer()
               : Column(
                   children: [
                     Row(

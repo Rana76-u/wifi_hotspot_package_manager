@@ -23,8 +23,7 @@ class PackageManagementBloc
           isAddingOrUpdatingPackage: false,
           packageAddingOrUpdatingError: '',
           packageDeletingError: '',
-          //TODO: Change the limit here
-          limit: 5,
+          limit: 10,
           offset: 0,
           isLoadingMore: false,
           hasReachedMax: false,
@@ -45,12 +44,11 @@ class PackageManagementBloc
     Emitter<PackageManagementState> emit,
   ) async {
     await _fetchPackageCounts(event, emit);
-    // TODO: Change the limit here
     await _fetchPackages(
-      FetchPackagesEvent(tab: 'Available', limit: 5, offset: 0),
+      FetchPackagesEvent(tab: 'Available', limit: 10, offset: 0),
       emit,
     );
-    emit(state.copyWith(selectedTab: 'Available', limit: 5, offset: 0));
+    emit(state.copyWith(selectedTab: 'Available', limit: 10, offset: 0));
   }
 
   Future<void> _loadMorePackages(
@@ -61,9 +59,6 @@ class PackageManagementBloc
     if (state.isLoadingMore || state.hasReachedMax) return;
 
     emit(state.copyWith(isLoadingMore: true));
-
-    //TODO: remove this delay
-    await Future.delayed(const Duration(seconds: 3));
 
     try {
       final newOffset = state.offset + state.limit;

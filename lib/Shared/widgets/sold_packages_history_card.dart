@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/sale_history_provider.dart';
 import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/widgets/sold_package_card.dart';
-import 'package:wifi_hotspot_package_manager/Shared/Loading%20Indicators/custom_loading_indicators.dart';
+import 'package:wifi_hotspot_package_manager/Shared/widgets/package_loading_shimmer.dart';
 import 'period_button.dart';
 import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_event.dart';
@@ -88,10 +88,7 @@ class SoldPackagesHistoryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     dataProvider.isLoadingMore()
-                        ? Padding(
-                            padding: EdgeInsets.symmetric(vertical: 8.0),
-                            child: CustomLoadingIndicators().general(),
-                          )
+                        ? PackageCardShimmer()
                         : const SizedBox.shrink(),
                   ],
                 ),

@@ -4,8 +4,8 @@ import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Scree
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_event.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_state.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/widgets/agent_list_item.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/widgets/agent_loading_shimmer.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Errors/custom_error_indicators.dart';
-import 'package:wifi_hotspot_package_manager/Shared/Loading%20Indicators/custom_loading_indicators.dart';
 
 class AgentListCard extends StatelessWidget {
   final AgentManagementState state;
@@ -39,7 +39,7 @@ class AgentListCard extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           state.isLoadingAgents || state.isDeletingAgent
-              ? CustomLoadingIndicators().general()
+              ? AgentCardShimmer()
               : state.isErrorAgents
               ? CustomErrorIndicators().messageWithRetryButton(
                   message: 'Failed to load agents. Try again',

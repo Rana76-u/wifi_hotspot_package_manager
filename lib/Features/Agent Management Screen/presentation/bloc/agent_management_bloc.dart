@@ -32,8 +32,7 @@ class AgentManagementBloc
           agentAddingOrUpdatingError: '',
           isDeletingAgent: false,
           agentDeletingError: '',
-          // TODO: Change limit here
-          limit: 2,
+          limit: 10,
           offset: 0,
           isLoadingMore: false,
           hasReachedMax: false,
@@ -99,9 +98,8 @@ class AgentManagementBloc
       ),
     );
     await _loadSaleData(LoadSaleDataEvent(period: 'Today'), emit);
-    // TODO: Change limit here
     await _loadSaleHistory(
-      LoadSaleHistoryEvent(period: 'Today', limit: 2, offset: 0),
+      LoadSaleHistoryEvent(period: 'Today', limit: 10, offset: 0),
       emit,
     );
   }

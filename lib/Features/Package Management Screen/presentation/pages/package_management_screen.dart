@@ -5,6 +5,7 @@ import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Scr
 import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_state.dart';
 import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/widgets/add_edit_package_bottomsheet.dart';
 import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/widgets/available_package_card.dart';
+import 'package:wifi_hotspot_package_manager/Shared/widgets/package_loading_shimmer.dart';
 import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/widgets/sold_package_card.dart';
 import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/widgets/toggle_tabs.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Errors/custom_error_indicators.dart';
@@ -148,7 +149,7 @@ class _PackageManagementScreenState extends State<PackageManagementScreen> {
                         // Package Cards
                         if (state.selectedTab == 'Available') ...[
                           state.isLoadingAvailablePackages
-                              ? CustomLoadingIndicators().general()
+                              ? PackageCardShimmer()
                               : Column(
                                   children: [
                                     ListView.builder(
@@ -164,17 +165,12 @@ class _PackageManagementScreenState extends State<PackageManagementScreen> {
                                       },
                                     ),
                                     if (state.isLoadingMore)
-                                      const Center(
-                                        child: Padding(
-                                          padding: EdgeInsets.all(16.0),
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                      ),
+                                      const PackageCardShimmer(),
                                   ],
                                 ),
                         ] else ...[
                           state.isLoadingSoldPackages
-                              ? CustomLoadingIndicators().general()
+                              ? PackageCardShimmer()
                               : Column(
                                   children: [
                                     ListView.builder(
@@ -201,12 +197,7 @@ class _PackageManagementScreenState extends State<PackageManagementScreen> {
                                       },
                                     ),
                                     if (state.isLoadingMore)
-                                      const Center(
-                                        child: Padding(
-                                          padding: EdgeInsets.all(16.0),
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                      ),
+                                      const PackageCardShimmer(),
                                   ],
                                 ),
                         ],
