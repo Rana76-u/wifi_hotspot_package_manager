@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qr_bar_code/qr/qr.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/copy_func.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/thermal_printer_service.dart';
+import 'package:wifi_hotspot_package_manager/Core/helper%20functions/thermal_printer_service_newtest.dart';
 import 'package:wifi_hotspot_package_manager/Core/router/custom_router.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_event.dart';
@@ -12,11 +13,14 @@ import 'package:wifi_hotspot_package_manager/Shared/Entities/package.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Errors/custom_error_indicators.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Loading%20Indicators/custom_loading_indicators.dart';
 import 'package:wifi_hotspot_package_manager/Shared/custom_appbar.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class PackageDetailsScreen extends StatelessWidget {
   PackageDetailsScreen({super.key});
 
   final ThermalPrinterService printerService = ThermalPrinterService();
+  final ThermalPrinterServiceNewTest printerServiceNewTest =
+      ThermalPrinterServiceNewTest();
 
   Future<void> _handlePrint(BuildContext context, Package package) async {
     try {
@@ -61,6 +65,102 @@ class PackageDetailsScreen extends StatelessWidget {
           ),
         );
       }
+    }
+  }
+
+  Future<void> _handlePrintNewTest(
+    BuildContext context,
+    Package package,
+  ) async {
+    try {
+      // Request permissions FIRST - before showing loading dialog
+      final printerService = ThermalPrinterServiceNewTest();
+      final hasPermissions = await printerService.requestPermissions();
+
+      if (!hasPermissions) {
+        // Show permission denied dialog with instructions
+        if (context.mounted) {
+          showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Permissions Required'),
+              content: const Text(
+                'This app needs the following permissions to print:\n\n'
+                '• Bluetooth (to connect to printer)\n'
+                '• Location (required for Bluetooth discovery)\n'
+                '• Storage (for print jobs)\n\n'
+                'Please enable these permissions in your device settings.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    Navigator.pop(context);
+                    // Open app settings
+                    await openAppSettings();
+                  },
+                  child: const Text('Open Settings'),
+                ),
+              ],
+            ),
+          );
+        }
+        return;
+      }
+
+      // Now show loading indicator
+      if (context.mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) =>
+              const Center(child: CircularProgressIndicator()),
+        );
+      }
+
+      // Print with permissions already checked
+      await printerService.printPackage(
+        name: package.name,
+        code: package.code,
+        activeTime: package.activeTime.toString(),
+        validity: package.validity.toString(),
+        loginLink: package.loginLink,
+        price: package.price.toString(),
+      );
+
+      // Close loading dialog
+      if (context.mounted) Navigator.of(context).pop();
+
+      // Show success message
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Print job sent successfully!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      // Close loading dialog if open
+      if (context.mounted) {
+        Navigator.of(context).pop();
+      }
+
+      // Show detailed error message
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Print failed: ${e.toString()}'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
+
+      debugPrint('Print error details: $e');
     }
   }
 
@@ -340,6 +440,29 @@ class PackageDetailsScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 16),
 
+                            SizedBox(
+                              width: double.infinity,
+                              height: 50,
+                              child: OutlinedButton.icon(
+                                onPressed: () {
+                                  _handlePrintNewTest(context, state.package!);
+                                },
+                                icon: const Icon(Icons.print, size: 18),
+                                label: const Text('New Print Test'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.black87,
+                                  side: const BorderSide(color: Colors.black26),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 16),
                             // Done Button
                             SizedBox(
                               width: double.infinity,

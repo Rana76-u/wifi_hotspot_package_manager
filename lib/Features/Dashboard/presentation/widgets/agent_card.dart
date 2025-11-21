@@ -48,12 +48,23 @@ class AgentCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    rank == '#1'
+                        ? const Icon(
+                            Icons.trending_up_outlined,
+                            color: Colors.green,
+                          )
+                        : const SizedBox(),
+                  ],
                 ),
                 const SizedBox(height: 2),
                 Text(

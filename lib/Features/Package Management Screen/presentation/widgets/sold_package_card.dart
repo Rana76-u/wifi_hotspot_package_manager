@@ -182,7 +182,8 @@ class SoldPackageCard extends StatelessWidget {
                 icon: const Icon(Icons.refresh),
                 label: const Text('Restore'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.black,
+                  backgroundColor: Colors.green,
+                  foregroundColor: Colors.white,
                   side: const BorderSide(color: Color(0xFFE0E0E0)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(6),

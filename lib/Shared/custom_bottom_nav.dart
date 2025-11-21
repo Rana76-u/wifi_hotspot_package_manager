@@ -128,8 +128,8 @@ class _MainLayoutState extends State<CustomBottomNav>
             ),
             BottomNavigationBarItem(
               icon: _selectedIndex == 1
-                  ? Icon(Icons.space_dashboard_rounded)
-                  : Icon(Icons.space_dashboard_outlined),
+                  ? Icon(Icons.bar_chart_rounded)
+                  : Icon(Icons.bar_chart_outlined),
               label: 'Dashboard',
             ),
             if (role != 'agent') ...[

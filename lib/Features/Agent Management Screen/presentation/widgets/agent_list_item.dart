@@ -67,8 +67,9 @@ class AgentListItem extends StatelessWidget {
                 children: [
                   // name,
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Expanded(
+                      Flexible(
                         child: Text(
                           agent.name,
                           maxLines: 1,
@@ -81,48 +82,38 @@ class AgentListItem extends StatelessWidget {
                         ),
                       ),
                       // Top
-                      if (agent.rank == 1) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFC107),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Text(
-                            'Top',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
+                      const SizedBox(width: 6),
+                      agent.rank == 1
+                          ? const Icon(
+                              Icons.trending_up_outlined,
+                              color: Colors.green,
+                            )
+                          : const SizedBox(),
                     ],
                   ),
                   const SizedBox(height: 4),
                   // Total Sale
                   Row(
                     children: [
-                      const Text(
-                        'Total Sales',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF6B7280),
+                      Flexible(
+                        child: Text(
+                          'Total Sales',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF6B7280),
+                          ),
                         ),
                       ),
 
                       const SizedBox(width: 4),
-                      Text(
-                        '${agent.salesAmount} SAR',
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF111827),
+                      Flexible(
+                        child: Text(
+                          '${agent.salesAmount} SAR',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF111827),
+                          ),
                         ),
                       ),
                     ],

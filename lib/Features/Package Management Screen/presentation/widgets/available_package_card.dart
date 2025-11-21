@@ -130,6 +130,7 @@ class AvailablePackageCard extends StatelessWidget {
                 },
                 icon: const Icon(Icons.edit),
                 style: IconButton.styleFrom(
+                  foregroundColor: Colors.blueGrey,
                   side: const BorderSide(color: Color(0xFFE0E0E0)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(6),
@@ -175,6 +176,7 @@ class AvailablePackageCard extends StatelessWidget {
                 },
                 icon: const Icon(Icons.delete_outline),
                 style: IconButton.styleFrom(
+                  foregroundColor: Colors.red,
                   side: const BorderSide(color: Color(0xFFE0E0E0)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(6),
