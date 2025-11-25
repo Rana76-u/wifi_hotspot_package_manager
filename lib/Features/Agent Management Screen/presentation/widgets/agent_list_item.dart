@@ -5,7 +5,7 @@ import 'package:wifi_hotspot_package_manager/Core/router/custom_router.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_event.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/pages/agent_detail_page.dart';
-import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/widgets/add_agent_bottomsheet.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/widgets/add_or_edit_agent_bottomsheet.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/agent_performance.dart';
 
 class AgentListItem extends StatelessWidget {

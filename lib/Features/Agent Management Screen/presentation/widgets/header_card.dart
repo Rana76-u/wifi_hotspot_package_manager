@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:icons_plus/icons_plus.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_state.dart';
-import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/widgets/add_agent_bottomsheet.dart';
+import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/widgets/add_or_edit_agent_bottomsheet.dart';
 
 class AgentManagementScreenHeaderCard extends StatelessWidget {
   final AgentManagementState state;

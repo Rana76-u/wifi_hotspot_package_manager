@@ -70,6 +70,7 @@ class AgentDatasource {
       'p_name': agent.name,
       'p_phone': agent.phone,
       'p_password': agent.password,
+      'p_links': agent.links,
     });
 
     final response = await CrudPipeline().perform(

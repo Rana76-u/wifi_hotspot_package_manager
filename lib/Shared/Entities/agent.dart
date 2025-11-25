@@ -4,6 +4,7 @@ class Agent {
   final String phone;
   final String password;
   final String role;
+  final List<dynamic> links;
 
   Agent({
     required this.id,
@@ -11,6 +12,7 @@ class Agent {
     required this.phone,
     required this.password,
     required this.role,
+    required this.links,
   });
 
   Map<String, dynamic> toJson() {
@@ -19,6 +21,7 @@ class Agent {
       'p_name': name,
       'p_phone': phone,
       'p_password': password,
+      'p_links': links,
     };
   }
 }

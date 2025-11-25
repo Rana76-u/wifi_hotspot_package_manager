@@ -24,9 +24,11 @@ class _AddOrEditAgentBottomSheetState extends State<AddOrEditAgentBottomSheet> {
   final _agentNameController = TextEditingController();
   final _agentPhoneController = TextEditingController();
   final _agentPasswordController = TextEditingController();
+  final _linkController = TextEditingController();
   String role = 'agent';
   bool isLoading = false;
   bool isUserLoadingError = false;
+  List<dynamic> links = [];
 
   @override
   void initState() {
@@ -41,6 +43,7 @@ class _AddOrEditAgentBottomSheetState extends State<AddOrEditAgentBottomSheet> {
     _agentNameController.dispose();
     _agentPhoneController.dispose();
     _agentPasswordController.dispose();
+    _linkController.dispose();
     super.dispose();
   }
 
@@ -63,6 +66,7 @@ class _AddOrEditAgentBottomSheetState extends State<AddOrEditAgentBottomSheet> {
           _agentPhoneController.text = result.data![0]['phone'] ?? '';
           _agentPasswordController.text = result.data![0]['password'] ?? '';
           role = result.data![0]['role'];
+          links = result.data![0]['links'];
           isLoading = false;
         });
       } else {
@@ -265,6 +269,79 @@ class _AddOrEditAgentBottomSheetState extends State<AddOrEditAgentBottomSheet> {
                         ),
                         const SizedBox(height: 16),
 
+                        // Agent Links
+                        const Text(
+                          'Agent Links',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        // Agent Links Field
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextFormField(
+                                controller: _linkController,
+                                decoration: InputDecoration(
+                                  hintText: 'e.g. https://qis.com',
+                                  filled: true,
+                                  fillColor: Colors.grey[100],
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 12,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            SizedBox(
+                              height: 47.5,
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  if (_linkController.text.trim().isNotEmpty) {
+                                    setState(() {
+                                      links.add(_linkController.text.trim());
+                                      _linkController.clear();
+                                    });
+                                  }
+                                },
+                                child: const Text('Add Link'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          itemCount: links.length,
+                          itemBuilder: (context, index) {
+                            return Row(
+                              children: [
+                                Expanded(child: Text(links[index])),
+                                const SizedBox(width: 8),
+                                IconButton(
+                                  icon: const Icon(Icons.delete),
+                                  onPressed: () {
+                                    setState(() {
+                                      links.removeAt(index);
+                                    });
+                                  },
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+
+                        const SizedBox(height: 8),
+
                         // Buttons
                         Row(
                           children: [
@@ -304,6 +381,7 @@ class _AddOrEditAgentBottomSheetState extends State<AddOrEditAgentBottomSheet> {
                                             password:
                                                 _agentPasswordController.text,
                                             role: 'agent',
+                                            links: links,
                                           );
 
                                           if (widget.agent == null) {

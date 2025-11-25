@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart' as http;
+import 'package:wifi_hotspot_package_manager/Core/network/apiclient.dart';
 import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_event.dart';
 import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Screen/presentation/bloc/package_management_state.dart';
@@ -24,10 +26,14 @@ class _AddPackageBottomSheetState extends State<AddPackageBottomSheet> {
   final _priceController = TextEditingController();
 
   int _selectedActiveTime = 30;
+  List<dynamic> links = [];
+  TextEditingController? _loginAutocompleteController;
+  FocusNode? _loginAutocompleteFocusNode;
 
   @override
   void initState() {
     super.initState();
+    _loadLinks();
     if (widget.package != null) {
       _packageNameController.text = widget.package!.name;
       _accessCodeController.text = widget.package!.code;
@@ -35,6 +41,38 @@ class _AddPackageBottomSheetState extends State<AddPackageBottomSheet> {
       _loginLinkController.text = widget.package!.loginLink;
       _priceController.text = widget.package!.price.toString();
       _selectedActiveTime = widget.package!.activeTime;
+    }
+  }
+
+  void _loadLinks() async {
+    final apiClient = ApiClient(client: http.Client());
+
+    try {
+      final result = await apiClient.request<dynamic>(
+        endpoint: 'get_urls',
+        method: HttpMethod.get,
+      );
+
+      if (result.isSuccess && result.data != null) {
+        for (int i = 0; i < result.data!.length; i++) {
+          links.add(result.data![i]['url']);
+        }
+        setState(() {
+          // After links load, if the login field is focused and empty, nudge to open options
+          if (_loginAutocompleteFocusNode?.hasFocus == true &&
+              (_loginAutocompleteController?.text.isEmpty ?? false) &&
+              links.isNotEmpty) {
+            _loginAutocompleteController!.value = const TextEditingValue(
+              text: '\u200B',
+              selection: TextSelection.collapsed(offset: 1),
+            );
+          }
+        });
+      }
+    } catch (e) {
+      setState(() {
+        links = [];
+      });
     }
   }
 
@@ -239,21 +277,141 @@ class _AddPackageBottomSheetState extends State<AddPackageBottomSheet> {
                   ),
                   const SizedBox(height: 8),
                   // Login Link Field
-                  TextFormField(
-                    controller: _loginLinkController,
-                    decoration: InputDecoration(
-                      hintText: 'e.g. http://qiswifi.net',
-                      filled: true,
-                      fillColor: Colors.grey[100],
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide.none,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                    ),
+                  Autocomplete<String>(
+                    initialValue: _loginLinkController.value,
+                    displayStringForOption: (option) => option,
+                    optionsBuilder: (TextEditingValue textEditingValue) {
+                      final query = textEditingValue.text
+                          .replaceAll('\u200B', '')
+                          .trim();
+                      if (query.isEmpty) {
+                        return links.cast<String>();
+                      }
+                      return links.whereType<String>().where(
+                        (url) =>
+                            url.toLowerCase().contains(query.toLowerCase()),
+                      );
+                    },
+                    onSelected: (String selection) {
+                      // Ensure our existing controller reflects the selection
+                      _loginLinkController.text = selection;
+                    },
+                    optionsViewBuilder:
+                        (
+                          BuildContext context,
+                          AutocompleteOnSelected<String> onSelected,
+                          Iterable<String> options,
+                        ) {
+                          final items = options.toList(growable: false);
+                          if (items.isEmpty) return const SizedBox.shrink();
+                          return Align(
+                            alignment: Alignment.topLeft,
+                            child: Material(
+                              elevation: 4,
+                              borderRadius: BorderRadius.circular(8),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxHeight: 240,
+                                  minWidth: 280,
+                                ),
+                                child: ListView.separated(
+                                  padding: EdgeInsets.zero,
+                                  shrinkWrap: true,
+                                  itemCount: items.length,
+                                  separatorBuilder: (_, __) =>
+                                      const Divider(height: 1),
+                                  itemBuilder: (context, index) {
+                                    final option = items[index];
+                                    return ListTile(
+                                      dense: true,
+                                      title: Text(
+                                        option,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      onTap: () => onSelected(option),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                    fieldViewBuilder:
+                        (
+                          BuildContext context,
+                          TextEditingController textEditingController,
+                          FocusNode focusNode,
+                          VoidCallback onFieldSubmitted,
+                        ) {
+                          // Store refs so we can trigger suggestions after async loads
+                          _loginAutocompleteController = textEditingController;
+                          _loginAutocompleteFocusNode = focusNode;
+                          // Initialize with existing value (defer to next frame to avoid build-phase mutations)
+                          if (textEditingController.text !=
+                              _loginLinkController.text) {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (!mounted) return;
+                              if (textEditingController.text !=
+                                  _loginLinkController.text) {
+                                textEditingController.value =
+                                    _loginLinkController.value;
+                              }
+                            });
+                          }
+
+                          return Focus(
+                            onFocusChange: (hasFocus) {
+                              if (hasFocus) {
+                                // If empty, insert a zero-width space to trigger options open (defer to next frame)
+                                if (textEditingController.text.isEmpty &&
+                                    links.isNotEmpty) {
+                                  WidgetsBinding.instance.addPostFrameCallback((
+                                    _,
+                                  ) {
+                                    if (!mounted) return;
+                                    if (textEditingController.text.isEmpty) {
+                                      textEditingController.value =
+                                          const TextEditingValue(
+                                            text: '\u200B',
+                                            selection: TextSelection.collapsed(
+                                              offset: 1,
+                                            ),
+                                          );
+                                    }
+                                  });
+                                }
+                              }
+                            },
+                            child: TextFormField(
+                              controller: textEditingController,
+                              focusNode: focusNode,
+                              onChanged: (value) {
+                                final sanitized = value.replaceAll(
+                                  '\u200B',
+                                  '',
+                                );
+                                if (_loginLinkController.text != sanitized) {
+                                  _loginLinkController.text = sanitized;
+                                }
+                              },
+                              onFieldSubmitted: (_) => onFieldSubmitted(),
+                              decoration: InputDecoration(
+                                hintText: 'e.g. http://qiswifi.net',
+                                filled: true,
+                                fillColor: Colors.grey[100],
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: BorderSide.none,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                   ),
                   const SizedBox(height: 16),
 
