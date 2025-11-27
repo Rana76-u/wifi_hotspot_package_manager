@@ -8,9 +8,10 @@ import 'package:wifi_hotspot_package_manager/Shared/Entities/package.dart';
 class PackageGeneratorDatasource {
   Future<List<Stats>> packageStats() async {
     try {
+      final userId = await OfflineStorage().getUserId();
       // fetch response from api
       final response = await CrudPipeline().perform(
-        'get_package_stats',
+        'get_package_stats?p_user_id=$userId',
         null,
         'get',
       );
