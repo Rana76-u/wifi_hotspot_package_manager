@@ -1,6 +1,5 @@
-import 'dart:convert';
-
-import 'package:wifi_hotspot_package_manager/Core/network/crud_pipeline.dart';
+import 'package:http/http.dart' as http;
+import 'package:wifi_hotspot_package_manager/Core/network/apiclient.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/agent.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/package.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Entities/sale_summary.dart';
@@ -16,11 +15,19 @@ class AgentDatasource {
       endpoint = 'get_monthly_sale_summary_of_an_agent?p_id=$agentId';
     }
 
-    final response = await CrudPipeline().perform(endpoint, null, 'get');
-    return SaleSummary(
-      saleCount: response[0]['total_count'],
-      saleTotalAmount: response[0]['total_price'],
-    );
+    final result = await ApiClient(
+      client: http.Client(),
+    ).request<dynamic>(endpoint: endpoint, method: HttpMethod.get);
+    if (result.isSuccess &&
+        result.data is List &&
+        (result.data as List).isNotEmpty) {
+      final response = result.data as List;
+      return SaleSummary(
+        saleCount: response[0]['total_count'],
+        saleTotalAmount: response[0]['total_price'],
+      );
+    }
+    throw Exception(result.error ?? 'Failed to fetch sale summary');
   }
 
   Future<List<Package>> fetchSoldPackages(
@@ -41,7 +48,13 @@ class AgentDatasource {
           'get_monthly_sold_packages_of_agent?p_id=$agentId&p_limit=$limit&p_offset=$offset';
     }
 
-    final response = await CrudPipeline().perform(endpoint, null, 'get');
+    final result = await ApiClient(
+      client: http.Client(),
+    ).request<dynamic>(endpoint: endpoint, method: HttpMethod.get);
+    if (!(result.isSuccess && result.data is List)) {
+      throw Exception(result.error ?? 'Failed to fetch sold packages');
+    }
+    final response = result.data as List;
     final List<Package> soldPackages = [];
 
     for (int i = 0; i < response.length; i++) {
@@ -65,19 +78,19 @@ class AgentDatasource {
     return soldPackages;
   }
 
-  Future<dynamic> addAgent(Agent agent) async {
-    final agentJson = jsonEncode({
+  Future<ApiResult<dynamic>> addAgent(Agent agent) async {
+    final body = {
       'p_name': agent.name,
       'p_phone': agent.phone,
       'p_password': agent.password,
       'p_links': agent.links,
-    });
+    };
 
-    final response = await CrudPipeline().perform(
-      'add_agent',
-      agentJson,
-      'post',
+    final result = await ApiClient(client: http.Client()).request<dynamic>(
+      endpoint: 'add_agent',
+      method: HttpMethod.post,
+      body: body,
     );
-    return response;
+    return result;
   }
 }

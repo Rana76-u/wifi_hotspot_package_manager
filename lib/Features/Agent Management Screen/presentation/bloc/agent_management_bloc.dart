@@ -224,27 +224,42 @@ class AgentManagementBloc
       ),
     );
     try {
-      final response = await AgentDatasource().addAgent(event.agent);
-      if (response != null && response[0]['id'] != null) {
-        final newAgent = AgentPerformance(
-          rank: 0,
-          id: response[0]['id'],
-          name: response[0]['name'],
-          packageCount: 0,
-          salesAmount: 0,
-        );
-        emit(
-          state.copyWith(
-            isAddingOrUpdatingAgent: false,
-            agents: [...state.agents, newAgent],
-            agentCount: state.agentCount + 1,
-          ),
-        );
+      final result = await AgentDatasource().addAgent(event.agent);
+      if (result.isSuccess && result.data != null) {
+        final data = result.data;
+        // Expecting a list with the created agent details
+        if (data is List && data.isNotEmpty && data[0]['id'] != null) {
+          final newAgent = AgentPerformance(
+            rank: 0,
+            id: data[0]['id'],
+            name: data[0]['name'],
+            packageCount: 0,
+            salesAmount: 0,
+          );
+          emit(
+            state.copyWith(
+              isAddingOrUpdatingAgent: false,
+              agents: [...state.agents, newAgent],
+              agentCount: state.agentCount + 1,
+            ),
+          );
+        } else {
+          // Attempt to pull a message from response
+          final message = (data is Map && data['message'] is String)
+              ? data['message'] as String
+              : 'Failed to add agent';
+          emit(
+            state.copyWith(
+              isAddingOrUpdatingAgent: false,
+              agentAddingOrUpdatingError: message,
+            ),
+          );
+        }
       } else {
         emit(
           state.copyWith(
             isAddingOrUpdatingAgent: false,
-            agentAddingOrUpdatingError: response[0]['message'],
+            agentAddingOrUpdatingError: result.error ?? 'Failed to add agent',
           ),
         );
       }
@@ -252,7 +267,7 @@ class AgentManagementBloc
       emit(
         state.copyWith(
           isAddingOrUpdatingAgent: false,
-          agentAddingOrUpdatingError: e.toString(),
+          agentAddingOrUpdatingError: 'Phone number maybe already exists',
         ),
       );
     }
@@ -301,7 +316,7 @@ class AgentManagementBloc
       emit(
         state.copyWith(
           isAddingOrUpdatingAgent: false,
-          agentAddingOrUpdatingError: e.toString(),
+          agentAddingOrUpdatingError: 'Phone number maybe already exists',
         ),
       );
     }
