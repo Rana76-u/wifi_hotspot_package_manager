@@ -37,9 +37,8 @@ class MainApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Package Manager App',
         theme: lightTheme,
-        darkTheme: darkTheme,
         themeMode: ThemeMode.system,
-        home: const AuthGate(),
+        home: AuthGate(),
         debugShowCheckedModeBanner: false,
       ),
     );

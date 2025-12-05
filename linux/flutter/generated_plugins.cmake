@@ -3,6 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  bluetooth_print_plus
   charset_converter
   qr_bar_code
 )

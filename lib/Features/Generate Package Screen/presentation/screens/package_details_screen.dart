@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qr_bar_code/qr/qr.dart';
 import 'package:wifi_hotspot_package_manager/Core/helper%20functions/copy_func.dart';
-import 'package:wifi_hotspot_package_manager/Core/helper%20functions/printer_helper.dart';
 import 'package:wifi_hotspot_package_manager/Core/router/custom_router.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_bloc.dart';
 import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Screen/presentation/bloc/package_generator_event.dart';
@@ -11,6 +10,7 @@ import 'package:wifi_hotspot_package_manager/Features/Generate%20Package%20Scree
 import 'package:wifi_hotspot_package_manager/Shared/Errors/custom_error_indicators.dart';
 import 'package:wifi_hotspot_package_manager/Shared/Loading%20Indicators/custom_loading_indicators.dart';
 import 'package:wifi_hotspot_package_manager/Shared/custom_appbar.dart';
+import 'package:wifi_hotspot_package_manager/print_example.dart';
 
 class PackageDetailsScreen extends StatelessWidget {
   const PackageDetailsScreen({super.key});
@@ -137,7 +137,7 @@ class PackageDetailsScreen extends StatelessWidget {
                             const SizedBox(height: 12),
 
                             // Access Code
-                            /*Container(
+                            Container(
                               width: double.infinity,
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
@@ -195,7 +195,6 @@ class PackageDetailsScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            */
 
                             // Active Time and Validity
                             Row(
@@ -270,9 +269,9 @@ class PackageDetailsScreen extends StatelessWidget {
                                 Expanded(
                                   child: OutlinedButton.icon(
                                     onPressed: () {
-                                      PrintHelpers().handlePrint(
+                                      CustomRouter().goto(
                                         context,
-                                        state.package!,
+                                        PrintReceipt(package: state.package!),
                                       );
                                     },
                                     icon: const Icon(Icons.print, size: 18),
