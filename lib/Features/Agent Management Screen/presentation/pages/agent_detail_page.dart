@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wifi_hotspot_package_manager/Core/offline_storage.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/data/agent_sale_data_provider.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/data/agent_sale_history_data_provider.dart';
 import 'package:wifi_hotspot_package_manager/Features/Agent%20Management%20Screen/presentation/bloc/agent_management_bloc.dart';
@@ -28,10 +29,12 @@ class AgentDetailPage extends StatefulWidget {
 
 class _AgentDetailPageState extends State<AgentDetailPage> {
   final ScrollController _scrollController = ScrollController();
+  dynamic userRole = '';
 
   @override
   void initState() {
     super.initState();
+    getUserType();
     _scrollController.addListener(_onScroll);
   }
 
@@ -39,6 +42,11 @@ class _AgentDetailPageState extends State<AgentDetailPage> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void getUserType() async {
+    userRole = await OfflineStorage().getUserType();
+    print("UserRole: " + userRole);
   }
 
   void _onScroll() {
@@ -131,6 +139,7 @@ class _AgentDetailPageState extends State<AgentDetailPage> {
 
                     // Sales History Card
                     SoldPackagesHistoryCard(
+                      userType: userRole,
                       dataProvider: agentSaleHistoryDataProvider,
                     ),
                   ],

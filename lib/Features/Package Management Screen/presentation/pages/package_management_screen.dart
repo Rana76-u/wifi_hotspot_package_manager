@@ -180,6 +180,7 @@ class _PackageManagementScreenState extends State<PackageManagementScreen> {
                                       itemCount: state.soldPackages.length,
                                       itemBuilder: (context, index) {
                                         return SoldPackageCard(
+                                          userType: "admin",
                                           package: state.soldPackages[index],
                                           onRestore: () {
                                             context

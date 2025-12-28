@@ -8,9 +8,14 @@ import 'package:wifi_hotspot_package_manager/Features/Package%20Management%20Scr
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SoldPackagesHistoryCard extends StatelessWidget {
+  final dynamic userType;
   final SaleHistoryDataProvider dataProvider;
 
-  const SoldPackagesHistoryCard({super.key, required this.dataProvider});
+  const SoldPackagesHistoryCard({
+    super.key,
+    required this.userType,
+    required this.dataProvider,
+  });
 
   final String title = 'Sales History';
   final List<String> periods = const ['Today', 'This Week', 'This Month'];
@@ -74,6 +79,7 @@ class SoldPackagesHistoryCard extends StatelessWidget {
                       itemCount: dataProvider.packageCount(),
                       itemBuilder: (context, index) {
                         return SoldPackageCard(
+                          userType: userType,
                           package: dataProvider.getSoldPackages()[index],
                           onRestore: () {
                             context.read<PackageManagementBloc>().add(

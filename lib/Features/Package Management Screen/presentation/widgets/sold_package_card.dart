@@ -5,10 +5,12 @@ import 'package:wifi_hotspot_package_manager/Core/helper%20functions/stats_card_
 import 'package:wifi_hotspot_package_manager/Shared/Entities/package.dart';
 
 class SoldPackageCard extends StatelessWidget {
+  final dynamic userType;
   final Package package;
   final VoidCallback onRestore;
   const SoldPackageCard({
     super.key,
+    required this.userType,
     required this.package,
     required this.onRestore,
   });
@@ -147,49 +149,51 @@ class SoldPackageCard extends StatelessWidget {
 
               const SizedBox(width: 8),
               // Restore
-              OutlinedButton.icon(
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return AlertDialog(
-                        title: const Text('Restore Package'),
-                        content: const Text(
-                          'Are you sure you want to restore this package?',
+              userType == "admin"
+                  ? OutlinedButton.icon(
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return AlertDialog(
+                              title: const Text('Restore Package'),
+                              content: const Text(
+                                'Are you sure you want to restore this package?',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.of(context).pop(); // Close dialog
+                                  },
+                                  child: const Text('Cancel'),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    onRestore();
+                                    Navigator.of(context).pop(); // Close dialog
+                                  },
+                                  child: const Text(
+                                    'Restore',
+                                    style: TextStyle(color: Colors.red),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      },
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Restore'),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: Colors.green,
+                        foregroundColor: Colors.white,
+                        side: const BorderSide(color: Color(0xFFE0E0E0)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
                         ),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pop(); // Close dialog
-                            },
-                            child: const Text('Cancel'),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              onRestore();
-                              Navigator.of(context).pop(); // Close dialog
-                            },
-                            child: const Text(
-                              'Restore',
-                              style: TextStyle(color: Colors.red),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                },
-                icon: const Icon(Icons.refresh),
-                label: const Text('Restore'),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0xFFE0E0E0)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                ),
-              ),
+                      ),
+                    )
+                  : SizedBox.shrink(),
             ],
           ),
         ],
